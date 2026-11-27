@@ -9,6 +9,11 @@ export type StatsCounter = {
   owned: number;
 };
 
+export type CompStats = {
+  counter: StatsCounter;
+  perMember: ReadonlyMap<string, number>;
+};
+
 export type CollectionStats = {
   items: StatsCounter;
   comps: StatsCounter;
@@ -22,26 +27,26 @@ type CollectionRecords = Profile['collections'][string];
 
 export const EMPTY_COLLECTION_RECORDS: Readonly<CollectionRecords> = {};
 
-type StatsCache = WeakMap<
+type StatsCache<T> = WeakMap<
   TemplateCollection,
-  WeakMap<Readonly<CollectionRecords>, WeakMap<RecordField, StatsCounter>>
+  WeakMap<Readonly<CollectionRecords>, WeakMap<RecordField, T>>
 >;
 
-const itemStatsCache: StatsCache = new WeakMap();
-const compStatsCache: StatsCache = new WeakMap();
+const itemStatsCache: StatsCache<StatsCounter> = new WeakMap();
+const compStatsCache: StatsCache<CompStats> = new WeakMap();
 
 /* Immutable snapshot references provide cache invalidation without explicit cleanup. */
-function getCachedStats(
-  cache: StatsCache,
+function getCachedStats<T>(
+  cache: StatsCache<T>,
   calculate: (
     collection: TemplateCollection,
     records: Readonly<CollectionRecords>,
     field: RecordField
-  ) => StatsCounter,
+  ) => T,
   collection: TemplateCollection,
   records: Readonly<CollectionRecords>,
   field: RecordField
-): StatsCounter {
+): T {
   let byRecords = cache.get(collection);
   if (!byRecords) {
     byRecords = new WeakMap();
@@ -81,7 +86,7 @@ function calculateCompStats(
   collection: TemplateCollection,
   records: Readonly<CollectionRecords>,
   field: RecordField
-): StatsCounter {
+): CompStats {
   const memberMinCounts = new Map<string, number>();
   for (const item of collection.items) {
     const count = Math.max(0, normalizeStatusNumber(readField(records[item.id], field)));
@@ -98,14 +103,14 @@ function calculateCompStats(
     owned += count;
   }
 
-  return { total: memberMinCounts.size, collected, owned };
+  return { counter: { total: memberMinCounts.size, collected, owned }, perMember: memberMinCounts };
 }
 
 export function getCompStats(
   collection: TemplateCollection,
   records: Readonly<CollectionRecords>,
   field: RecordField
-): StatsCounter {
+): CompStats {
   return getCachedStats(compStatsCache, calculateCompStats, collection, records, field);
 }
 
@@ -117,7 +122,7 @@ export function calculateCollectionStats(
 ): CollectionStats {
   return {
     items: getCachedStats(itemStatsCache, calculateItemStats, visibleCollection, records, field),
-    comps: getCompStats(baseCollection, records, field),
+    comps: getCompStats(baseCollection, records, field).counter,
   };
 }
 
