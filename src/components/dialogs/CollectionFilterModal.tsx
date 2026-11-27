@@ -1,8 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useShallow } from 'zustand/shallow';
 import { useTranslation } from 'react-i18next';
 import { ArrowRightIcon, PlusIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { isEqual } from 'lodash-es';
-import type { RecordField } from '@/domain/profile';
+import type { RecordFieldView } from '@/domain/profile';
 import type { FilterExpression, FilterGroup, FilterNode } from '@/services/filter';
 import { useActiveProfile, useProfileSessionStore } from '@/stores/profileSessionStore';
 import { useSettingsStore } from '@/stores/settingsStore';
@@ -73,22 +74,22 @@ function NodeActions({ onWrap, onRemove, canWrap = true }: NodeActionsProps) {
 
 type ConditionRowProps = {
   draft: ConditionDraft;
-  fields: RecordField[];
+  fieldViews: RecordFieldView[];
   onChange: (patch: Partial<Omit<ConditionDraft, 'kind' | 'key'>>) => void;
   onWrap: () => void;
   onRemove: () => void;
   depth: number;
 };
 
-function ConditionRow({ draft, fields, onChange, onWrap, onRemove, depth }: ConditionRowProps) {
+function ConditionRow({ draft, fieldViews, onChange, onWrap, onRemove, depth }: ConditionRowProps) {
   const { t } = useTranslation();
-  const field = fields.find(candidate => candidate.id === draft.fieldId);
+  const field = fieldViews.find(candidate => candidate.id === draft.fieldId);
 
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-1">
       <DropdownSelect
         className="min-w-0 flex-[1_1_4.5rem]"
-        options={fields.map(candidate => ({
+        options={fieldViews.map(candidate => ({
           value: candidate.id,
           label: resolveSpecialFieldName(t, candidate),
         }))}
@@ -97,7 +98,7 @@ function ConditionRow({ draft, fields, onChange, onWrap, onRemove, depth }: Cond
         placeholder={draft.fieldId}
       />
 
-      {field?.type === 'number' ? (
+      {field?.source.type === 'number' ? (
         <div className="flex w-34 max-w-full shrink-0 flex-wrap items-center gap-1">
           <DropdownSelect
             className="w-16"
@@ -132,13 +133,13 @@ function ConditionRow({ draft, fields, onChange, onWrap, onRemove, depth }: Cond
 
 type GroupEditorProps = {
   group: GroupDraft;
-  fields: RecordField[];
+  fieldViews: RecordFieldView[];
   onChange: (update: (current: GroupDraft) => GroupDraft) => void;
   onRemove?: () => void;
   depth: number;
 };
 
-function GroupEditor({ group, fields, onChange, onRemove, depth }: GroupEditorProps) {
+function GroupEditor({ group, fieldViews, onChange, onRemove, depth }: GroupEditorProps) {
   const { t } = useTranslation();
   const indentChildren = group.children.length > 1 || group.children[0]?.kind === 'group';
 
@@ -165,7 +166,7 @@ function GroupEditor({ group, fields, onChange, onRemove, depth }: GroupEditorPr
             {node.kind === 'group' ? (
               <GroupEditor
                 group={node}
-                fields={fields}
+                fieldViews={fieldViews}
                 onChange={update =>
                   onChange(current =>
                     updateDraftChild(current, node.key, child =>
@@ -179,7 +180,7 @@ function GroupEditor({ group, fields, onChange, onRemove, depth }: GroupEditorPr
             ) : (
               <ConditionRow
                 draft={node}
-                fields={fields}
+                fieldViews={fieldViews}
                 onChange={patch =>
                   onChange(current =>
                     updateDraftChild(current, node.key, child =>
@@ -218,7 +219,7 @@ function GroupEditor({ group, fields, onChange, onRemove, depth }: GroupEditorPr
           onClick={() =>
             onChange(current => ({
               ...current,
-              children: [...current.children, createConditionDraft(fields[0].id)],
+              children: [...current.children, createConditionDraft(fieldViews[0].id)],
             }))
           }
           className="flex shrink-0 items-center gap-1 rounded-xl border border-dashed
@@ -237,7 +238,7 @@ function GroupEditor({ group, fields, onChange, onRemove, depth }: GroupEditorPr
               ...current,
               children: [
                 ...current.children,
-                createGroupDraft('and', [createConditionDraft(fields[0].id)]),
+                createGroupDraft('and', [createConditionDraft(fieldViews[0].id)]),
               ],
             }));
           }}
@@ -264,29 +265,45 @@ type CollectionFilterModalProps = {
 
 export function CollectionFilterModal({ onClose }: CollectionFilterModalProps) {
   const { t } = useTranslation();
-  const profileId = useActiveProfile(state => state.profile.id);
-  const fields = useActiveProfile(state => state.fields);
-  const filter = useProfileSessionStore(state => state.filter);
-  const setFilterExpression = useProfileSessionStore(state => state.setFilterExpression);
-  const storedHistory = useSettingsStore(state => state.profileOptions[profileId]?.filterHistory);
-  const setProfileOptions = useSettingsStore(state => state.setProfileOptions);
+
+  const { profileId, fieldViews } = useActiveProfile(
+    useShallow(state => ({
+      profileId: state.profile.id,
+      fieldViews: state.fieldViews,
+    }))
+  );
+  const { filter, setFilterExpression } = useProfileSessionStore(
+    useShallow(state => ({
+      filter: state.filter,
+      setFilterExpression: state.setFilterExpression,
+    }))
+  );
+  const { storedHistory, setProfileOptions } = useSettingsStore(
+    useShallow(state => ({
+      storedHistory: state.profileOptions[profileId]?.filterHistory,
+      setProfileOptions: state.setProfileOptions,
+    }))
+  );
+
   const [draft, setDraft] = useState<GroupDraft>(() => toFilterDraft(filter));
-  const expression = useMemo(() => parseFilterDraft(draft, fields), [draft, fields]);
+  const expression = useMemo(() => parseFilterDraft(draft, fieldViews), [draft, fieldViews]);
   const exceedsMaxDepth = getDraftGroupHeight(draft) > FILTER_GROUP_MAX_DEPTH;
 
   const history = useMemo(() => {
-    const fieldsById = new Map(fields.map(field => [field.id, field]));
+    const fieldsById = new Map(fieldViews.map(view => [view.id, view]));
     const isAvailable = (node: FilterNode): boolean =>
       node.type === 'group'
         ? node.children.length > 0 && node.children.every(isAvailable)
-        : fieldsById.get(node.fieldId)?.type === node.type;
+        : fieldsById.get(node.fieldId)?.source.type === node.type;
     return (storedHistory ?? []).filter(isAvailable);
-  }, [storedHistory, fields]);
+  }, [storedHistory, fieldViews]);
 
   const formatExpression = useCallback(
     (expression: FilterExpression): string => {
       if (!expression) return t('dialog.collection-filter.empty-preview');
-      const names = new Map(fields.map(field => [field.id, resolveSpecialFieldName(t, field)]));
+      const names = new Map<string, string>(
+        fieldViews.map(view => [view.id, resolveSpecialFieldName(t, view)])
+      );
       const format = (node: FilterNode): string => {
         if (node.type === 'group') {
           return `(${node.children.map(format).join(` ${node.operator.toUpperCase()} `)})`;
@@ -298,7 +315,7 @@ export function CollectionFilterModal({ onClose }: CollectionFilterModalProps) {
       };
       return expression.children.map(format).join(` ${expression.operator.toUpperCase()} `);
     },
-    [fields, t]
+    [fieldViews, t]
   );
 
   const addFilterHistory = (expression: FilterExpression) => {
@@ -333,7 +350,7 @@ export function CollectionFilterModal({ onClose }: CollectionFilterModalProps) {
     <FullScreenModal isOpen title={t('dialog.collection-filter.title')} onClose={onClose}>
       <div className="flex h-full min-h-0 flex-col">
         <div className="min-h-0 flex-1 overflow-auto p-4 sm:px-6">
-          <GroupEditor group={draft} fields={fields} onChange={setDraft} depth={1} />
+          <GroupEditor group={draft} fieldViews={fieldViews} onChange={setDraft} depth={1} />
           <div
             className="mt-3 rounded-lg bg-gray-50 p-3 text-sm leading-relaxed break-words
               text-gray-600"

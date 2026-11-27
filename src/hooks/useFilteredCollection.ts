@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useShallow } from 'zustand/shallow';
 import {
   getActiveProfile,
   useActiveProfile,
@@ -6,7 +7,7 @@ import {
 } from '@/stores/profileSessionStore';
 import { useTemplate } from '@/contexts/template';
 import { type TemplateCollection } from '@/domain/template';
-import { type ProfileCollection, type RecordField, getPrimaryField } from '@/domain/profile';
+import { type ProfileCollection, getPrimaryField } from '@/domain/profile';
 import { debugLog } from '@/utils/debug';
 import { readField } from '@/utils/recordUtils';
 import { normalizeStatusBoolean } from '@/utils/utils';
@@ -20,10 +21,14 @@ type FilteredCollectionsResult = {
 function useFilteredCollections(
   collections: TemplateCollection[],
   cachedStatus: ProfileCollection,
-  primaryField: RecordField,
   hideCompleted: boolean
 ): FilteredCollectionsResult {
-  const selectedMembers = useActiveProfile(state => state.profile.selectedMembers);
+  const { selectedMembers, primaryField } = useActiveProfile(
+    useShallow(state => ({
+      selectedMembers: state.profile.selectedMembers,
+      primaryField: getPrimaryField(state.fields),
+    }))
+  );
 
   return useMemo((): FilteredCollectionsResult => {
     if (collections.length === 0) return { filteredCollections: [], hiddenCount: 0 };
@@ -116,17 +121,14 @@ export function useCollectionFilter() {
   // should stay stable while the user toggles items.
   const cachedStatus = getActiveProfile().profile.collections;
 
-  const fields = useActiveProfile(state => state.fields);
-  const primaryField = useMemo(() => getPrimaryField(fields), [fields]);
-
+  const fieldViews = useActiveProfile(state => state.fieldViews);
   const filter = useProfileSessionStore(state => state.filter);
 
-  const predicate = useMemo(() => buildFilterPredicate(fields, filter), [fields, filter]);
+  const predicate = useMemo(() => buildFilterPredicate(fieldViews, filter), [fieldViews, filter]);
 
   const { filteredCollections, hiddenCount } = useFilteredCollections(
     collections,
     cachedStatus,
-    primaryField,
     hideCompleted
   );
 

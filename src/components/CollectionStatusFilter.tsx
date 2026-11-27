@@ -12,8 +12,10 @@ type FilterStatus = (typeof FilterStatuses)[number];
 export function CustomFilterButton() {
   const { t } = useTranslation();
 
-  const fields = useActiveProfile(state => state.fields);
-  const activeCount = useProfileSessionStore(state => countFilterConditions(fields, state.filter));
+  const fieldViews = useActiveProfile(state => state.fieldViews);
+  const activeCount = useProfileSessionStore(state =>
+    countFilterConditions(fieldViews, state.filter)
+  );
 
   return (
     <button

@@ -1,5 +1,5 @@
 import { nanoid } from 'nanoid';
-import type { RecordField } from '@/domain/profile';
+import type { RecordFieldView } from '@/domain/profile';
 import type { FieldCondition, FilterExpression, FilterGroup, FilterNode } from '@/services/filter';
 
 type NumberFilterOperator = Extract<FieldCondition, { type: 'number' }>['op'];
@@ -72,8 +72,11 @@ export function toFilterDraft(expression: FilterExpression): GroupDraft {
   return createGroupDraft(expression.operator, children);
 }
 
-export function parseFilterDraft(draft: GroupDraft, fields: RecordField[]): FilterExpression {
-  const fieldsById = new Map(fields.map(field => [field.id, field]));
+export function parseFilterDraft(
+  draft: GroupDraft,
+  fieldViews: RecordFieldView[]
+): FilterExpression {
+  const fieldsById = new Map(fieldViews.map(field => [field.id, field]));
 
   const parseGroup = (group: GroupDraft): FilterGroup | null => {
     const children = group.children.flatMap<FilterNode>(node => {
@@ -83,7 +86,7 @@ export function parseFilterDraft(draft: GroupDraft, fields: RecordField[]): Filt
       }
       const field = fieldsById.get(node.fieldId);
       if (!field) return [];
-      return field.type === 'number'
+      return field.source.type === 'number'
         ? [{ fieldId: field.id, type: 'number', op: node.op, value: node.value }]
         : [{ fieldId: field.id, type: 'boolean', value: node.checked }];
     });

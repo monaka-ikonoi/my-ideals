@@ -1,5 +1,5 @@
-import { type ItemRecord, type RecordField } from '@/domain/profile';
-import { readField } from '@/utils/recordUtils';
+import { type ItemRecord, type RecordFieldView } from '@/domain/profile';
+import { readFieldView } from '@/utils/recordUtils';
 import { normalizeStatusBoolean, normalizeStatusNumber } from '@/utils/utils';
 
 export const NumberFilterOperators = ['gt', 'gte', 'eq', 'lte', 'lt'] as const;
@@ -36,28 +36,31 @@ const compareNumber = (value: number, op: NumberFilterOperator, threshold: numbe
   }
 };
 
-const buildConditionPredicate = (field: RecordField, condition: FieldCondition): RecordPredicate =>
+const buildConditionPredicate = (
+  fieldView: RecordFieldView,
+  condition: FieldCondition
+): RecordPredicate =>
   condition.type === 'boolean'
-    ? record => normalizeStatusBoolean(readField(record, field)) === condition.value
+    ? record => normalizeStatusBoolean(readFieldView(record, fieldView)) === condition.value
     : record =>
         compareNumber(
-          normalizeStatusNumber(readField(record, field)),
+          normalizeStatusNumber(readFieldView(record, fieldView)),
           condition.op,
           condition.value
         );
 
 export function buildFilterPredicate(
-  fields: RecordField[],
+  fieldViews: RecordFieldView[],
   expression: FilterExpression
 ): RecordPredicate | null {
   if (!expression) return null;
 
-  const fieldsById = new Map(fields.map(field => [field.id, field]));
+  const fieldViewsById = new Map(fieldViews.map(view => [view.id, view]));
 
   const compile = (node: FilterNode): RecordPredicate | null => {
     if (node.type !== 'group') {
-      const field = fieldsById.get(node.fieldId);
-      return field ? buildConditionPredicate(field, node) : null;
+      const fieldView = fieldViewsById.get(node.fieldId);
+      return fieldView ? buildConditionPredicate(fieldView, node) : null;
     }
 
     const predicates = node.children
@@ -73,10 +76,13 @@ export function buildFilterPredicate(
   return compile(expression);
 }
 
-export function countFilterConditions(fields: RecordField[], expression: FilterExpression): number {
+export function countFilterConditions(
+  fieldViews: RecordFieldView[],
+  expression: FilterExpression
+): number {
   if (!expression) return 0;
 
-  const fieldIds = new Set(fields.map(field => field.id));
+  const fieldIds = new Set(fieldViews.map(view => view.id));
   const count = (node: FilterNode): number =>
     node.type === 'group'
       ? node.children.reduce((total, child) => total + count(child), 0)
