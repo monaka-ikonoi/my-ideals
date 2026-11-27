@@ -7,6 +7,7 @@ import { ImageOptionsContext } from '@/contexts/imageOptions';
 import { useTemplate } from '@/contexts/template';
 import { useActiveProfile } from '@/stores/profileSessionStore';
 import { useSettingsStore, type ProfileOptions } from '@/stores/settingsStore';
+import { DEFAULT_FIELD_ID } from '@/domain/profile';
 import { readFieldView } from '@/utils/recordUtils';
 import { downloadFile, shareAPISupported, shareFile } from '@/utils/fileUtils';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
@@ -78,6 +79,11 @@ export function ImageGenerateModal({
     }))
   );
   const { name: templateName, id: templateId, layout: templateLayout } = useTemplate();
+  const imageFieldViews = useMemo(
+    () =>
+      recordMode === 'count' ? fieldViews.filter(view => view.id !== DEFAULT_FIELD_ID) : fieldViews,
+    [recordMode, fieldViews]
+  );
 
   const [step, setStep] = useState<Step>(() => (preSelectedId ? 'customize' : 'select'));
 
@@ -105,7 +111,14 @@ export function ImageGenerateModal({
     return recordMode === 'count' ? countModeBadgeProps(BADGE_PROPS.defaults) : NO_BADGES;
   }, [savedBadges, recordMode]);
 
-  const badges = showBadges ? customBadges : NO_BADGES;
+  const badges = useMemo(() => {
+    if (!showBadges) return NO_BADGES;
+    return Object.fromEntries(
+      imageFieldViews
+        .filter(view => Object.hasOwn(customBadges, view.id))
+        .map(view => [view.id, customBadges[view.id]])
+    );
+  }, [showBadges, imageFieldViews, customBadges]);
   const badgeArrangement = savedOptions?.badgeArrangement ?? BADGE_PROPS.defaults.arrangement;
 
   const previewOptions = useMemo(
@@ -192,14 +205,14 @@ export function ImageGenerateModal({
         const record = statusMap[collection.id]?.[item.id];
 
         if (recordMode === 'standard') {
-          if (readFieldView(record, fieldViews[0])) {
+          if (readFieldView(record, imageFieldViews[0])) {
             candidate = { collection, item };
             return candidate;
           }
           continue;
         }
 
-        const badgeCount = getVisibleBadges(fieldViews, badges, record).length;
+        const badgeCount = getVisibleBadges(imageFieldViews, badges, record).length;
         if (badgeCount > maxBadgeCount) {
           candidate = { collection, item };
           maxBadgeCount = badgeCount;
@@ -208,7 +221,7 @@ export function ImageGenerateModal({
     }
 
     return candidate;
-  }, [selectedCollections, statusMap, recordMode, fieldViews, badges]);
+  }, [selectedCollections, statusMap, recordMode, imageFieldViews, badges]);
 
   const imageCardLayout = useMemo(
     () =>
@@ -424,7 +437,7 @@ export function ImageGenerateModal({
                             mode="export"
                             aspectRatio={imageCardLayout.aspectRatio}
                             fields={fields}
-                            fieldViews={fieldViews}
+                            fieldViews={imageFieldViews}
                             recordMode={recordMode}
                             record={statusMap[previewItem.collection.id]?.[previewItem.item.id]}
                           />
@@ -444,14 +457,14 @@ export function ImageGenerateModal({
                           {t('dialog.image-generate.options.badge-label')}
                         </p>
                         <BadgeOptionsEditor
-                          fieldViews={fieldViews}
+                          fieldViews={imageFieldViews}
                           badges={badges}
                           onChange={next => setProfileOptions(profileId, { badges: next })}
                         />
                       </div>
                     )}
 
-                    {showBadges && fieldViews.length > 1 && (
+                    {showBadges && imageFieldViews.length > 1 && (
                       <div>
                         <p className="mb-2 text-sm font-medium text-gray-700">
                           {t('dialog.image-generate.options.badge-arrangement-label')}
