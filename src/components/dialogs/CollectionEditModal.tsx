@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TemplateCollection } from '@/domain/template';
-import { getPrimaryFieldView } from '@/domain/profile';
+import { getPrimaryField } from '@/domain/profile';
 import { DEFAULT_IMAGE_OPTIONS, ImageOptionsContext } from '@/contexts/imageOptions';
 import { useTemplate } from '@/contexts/template';
 import { useActiveProfile } from '@/stores/profileSessionStore';
@@ -41,7 +41,7 @@ export function CollectionEditModal({ collectionId, onClose }: CollectionEditMod
 
   const [selectedMember, setSelectedMember] = useState<string | undefined>(availableMembers[0]?.id);
 
-  const fieldViews = useActiveProfile(state => state.fieldViews);
+  const primaryField = useActiveProfile(state => getPrimaryField(state.fields));
   const recordMode = useActiveProfile(state => state.profile.mode);
   const editImageOptions = useMemo(() => {
     const badges: BadgeMap =
@@ -49,10 +49,10 @@ export function CollectionEditModal({ collectionId, onClose }: CollectionEditMod
         ? {}
         : recordMode === 'count'
           ? countModeBadgeProps(EDIT_BADGE)
-          : { [getPrimaryFieldView(fieldViews).id]: EDIT_BADGE };
+          : { [primaryField.id]: EDIT_BADGE };
 
     return { ...DEFAULT_IMAGE_OPTIONS, badges };
-  }, [fieldViews, recordMode]);
+  }, [primaryField, recordMode]);
 
   const virtualCollection = useMemo((): TemplateCollection => {
     if (availableMembers.length === 0 || !selectedMember) return collection;
