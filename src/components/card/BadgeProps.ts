@@ -11,7 +11,7 @@ import {
   XCircleIcon,
 } from '@heroicons/react/24/solid';
 import type { ItemRecord, RecordFieldView, RecordValue } from '@/domain/profile';
-import { readRecordFieldView } from '@/utils/recordUtils';
+import { readFieldView } from '@/utils/recordUtils';
 
 const POSITIONS = [
   'top-left',
@@ -112,8 +112,8 @@ export function getVisibleBadges(
     const config = badges[fieldView.id];
     if (!config) continue;
 
-    const value = readRecordFieldView(record, fieldView);
-    if (value === readRecordFieldView(undefined, fieldView)) continue;
+    const value = readFieldView(record, fieldView);
+    if (value === readFieldView(undefined, fieldView)) continue;
 
     visible.push({ fieldView, value, config });
   }

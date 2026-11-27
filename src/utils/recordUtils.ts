@@ -30,7 +30,7 @@ export const writeField = (
 ): ItemRecord =>
   field.root ? value : { ...(typeof record === 'object' ? record : {}), [field.id]: value };
 
-export const readRecordFieldView = (
+export const readFieldView = (
   record: ItemRecord | undefined,
   fieldView: RecordFieldView
 ): RecordValue => {
