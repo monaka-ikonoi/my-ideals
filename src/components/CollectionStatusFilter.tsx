@@ -2,7 +2,7 @@ import { isEqual } from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 import { FunnelIcon } from '@heroicons/react/24/outline';
 import { countFilterConditions, type FilterExpression } from '@/services/filter';
-import { getPrimaryField } from '@/domain/profile';
+import { DEFAULT_FIELD_ID } from '@/domain/profile';
 import { useActiveProfile, useProfileSessionStore } from '@/stores/profileSessionStore';
 import { useDialogStore } from '@/stores/dialogStore';
 
@@ -37,7 +37,6 @@ export function CollectionStatusFilter() {
   const { t } = useTranslation();
 
   const mode = useActiveProfile(state => state.profile.mode);
-  const primaryField = useActiveProfile(state => getPrimaryField(state.fields));
   const filter = useProfileSessionStore(state => state.filter);
   const setFilterExpression = useProfileSessionStore(state => state.setFilterExpression);
 
@@ -47,17 +46,17 @@ export function CollectionStatusFilter() {
     owned: {
       type: 'group',
       operator: 'and',
-      children: [{ fieldId: primaryField.id, type: 'number', op: 'gt', value: 0 }],
+      children: [{ fieldId: DEFAULT_FIELD_ID, type: 'number', op: 'gt', value: 0 }],
     },
     unowned: {
       type: 'group',
       operator: 'and',
-      children: [{ fieldId: primaryField.id, type: 'number', op: 'eq', value: 0 }],
+      children: [{ fieldId: DEFAULT_FIELD_ID, type: 'number', op: 'eq', value: 0 }],
     },
     wanted: {
       type: 'group',
       operator: 'and',
-      children: [{ fieldId: primaryField.id, type: 'number', op: 'lt', value: 0 }],
+      children: [{ fieldId: DEFAULT_FIELD_ID, type: 'number', op: 'lt', value: 0 }],
     },
   };
 
