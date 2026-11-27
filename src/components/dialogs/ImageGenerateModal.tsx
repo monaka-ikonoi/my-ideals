@@ -8,7 +8,7 @@ import { useTemplate } from '@/contexts/template';
 import { useActiveProfile } from '@/stores/profileSessionStore';
 import { useSettingsStore, type ProfileOptions } from '@/stores/settingsStore';
 import { getPrimaryField } from '@/domain/profile';
-import { readField } from '@/utils/recordUtils';
+import { readFieldView } from '@/utils/recordUtils';
 import { downloadFile, shareAPISupported, shareFile } from '@/utils/fileUtils';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 import { FullScreenModal } from '../ui/FullScreenModal';
@@ -21,7 +21,6 @@ import { StepIndicator } from '../ui/StepIndicator';
 import { OptionPicker } from '../ui/OptionPicker';
 import { getErrorMessage } from '@/utils/error';
 import { computeItemWidth, resolveLayout } from '@/utils/layoutUtils';
-import { normalizeStatusNumber } from '@/utils/utils';
 import { countModeBadgeProps } from '@/misc/CountMode';
 
 type Step = 'select' | 'customize' | 'preview';
@@ -188,7 +187,7 @@ export function ImageGenerateModal({
     setGenerating(true);
   }, [i18n.language, selectedCollections, templateId, profileId]);
 
-  // Presets use the first non-zero value; custom mode prefers the most visible badges.
+  // standard mode use the first checked one, others prefers the one with most visible badges.
   const previewItem = useMemo(() => {
     let candidate: PreviewItem | null = null;
     let maxBadgeCount = 0;
@@ -198,8 +197,8 @@ export function ImageGenerateModal({
         if (!candidate) candidate = { collection, item };
         const record = statusMap[collection.id]?.[item.id];
 
-        if (recordMode !== 'custom') {
-          if (normalizeStatusNumber(readField(record, primaryField)) !== 0) {
+        if (recordMode === 'standard') {
+          if (readFieldView(record, fieldViews[0])) {
             candidate = { collection, item };
             return candidate;
           }
@@ -215,7 +214,7 @@ export function ImageGenerateModal({
     }
 
     return candidate;
-  }, [selectedCollections, statusMap, recordMode, primaryField, fieldViews, badges]);
+  }, [selectedCollections, statusMap, recordMode, fieldViews, badges]);
 
   const imageCardLayout = useMemo(
     () =>
