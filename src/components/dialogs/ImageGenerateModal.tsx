@@ -7,7 +7,7 @@ import { ImageOptionsContext } from '@/contexts/imageOptions';
 import { useTemplate } from '@/contexts/template';
 import { useActiveProfile } from '@/stores/profileSessionStore';
 import { useSettingsStore, type ProfileOptions } from '@/stores/settingsStore';
-import { getPrimaryFieldView } from '@/domain/profile';
+import { getPrimaryField } from '@/domain/profile';
 import { readField } from '@/utils/recordUtils';
 import { downloadFile, shareAPISupported, shareFile } from '@/utils/fileUtils';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
@@ -69,7 +69,7 @@ export function ImageGenerateModal({
 }: ImageGenerateModalProps) {
   const { t, i18n } = useTranslation();
 
-  const { profileId, profileName, fields, fieldViews, recordMode, primaryFieldView, statusMap } =
+  const { profileId, profileName, fields, fieldViews, recordMode, primaryField, statusMap } =
     useActiveProfile(
       useShallow(state => ({
         profileId: state.profile.id,
@@ -77,7 +77,7 @@ export function ImageGenerateModal({
         fields: state.fields,
         fieldViews: state.fieldViews,
         recordMode: state.profile.mode,
-        primaryFieldView: getPrimaryFieldView(state.fieldViews),
+        primaryField: getPrimaryField(state.fields),
         statusMap: state.profile.collections,
       }))
     );
@@ -109,8 +109,8 @@ export function ImageGenerateModal({
 
     return recordMode === 'count'
       ? countModeBadgeProps(BADGE_PROPS.defaults)
-      : { [primaryFieldView.id]: BADGE_PROPS.defaults };
-  }, [savedBadges, recordMode, primaryFieldView]);
+      : { [primaryField.id]: BADGE_PROPS.defaults };
+  }, [savedBadges, recordMode, primaryField]);
 
   const badges = showBadges ? customBadges : NO_BADGES;
   const badgeArrangement = savedOptions?.badgeArrangement ?? BADGE_PROPS.defaults.arrangement;
@@ -199,7 +199,7 @@ export function ImageGenerateModal({
         const record = statusMap[collection.id]?.[item.id];
 
         if (recordMode !== 'custom') {
-          if (normalizeStatusNumber(readField(record, primaryFieldView.source)) !== 0) {
+          if (normalizeStatusNumber(readField(record, primaryField)) !== 0) {
             candidate = { collection, item };
             return candidate;
           }
@@ -215,7 +215,7 @@ export function ImageGenerateModal({
     }
 
     return candidate;
-  }, [selectedCollections, statusMap, recordMode, primaryFieldView, fieldViews, badges]);
+  }, [selectedCollections, statusMap, recordMode, primaryField, fieldViews, badges]);
 
   const imageCardLayout = useMemo(
     () =>

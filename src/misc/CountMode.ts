@@ -11,7 +11,6 @@ export const countModeFieldViews = (field: RecordField): RecordFieldView[] => [
     id: COUNT_MODE_OWNED_ID,
     name: COUNT_MODE_OWNED_ID, // placeholder, resolved by i18n
     source: field,
-    primary: true,
     transform: v => Math.max(normalizeStatusNumber(v), 0),
   },
   {
