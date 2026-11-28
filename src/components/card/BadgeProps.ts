@@ -113,7 +113,7 @@ export function getVisibleBadges(
     if (!config) continue;
 
     const value = readFieldView(record, fieldView);
-    if (value === readFieldView(undefined, fieldView)) continue;
+    if (!value) continue;
 
     visible.push({ fieldView, value, config });
   }
