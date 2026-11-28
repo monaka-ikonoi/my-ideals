@@ -6,6 +6,19 @@ import {
 } from './record';
 import { countModeFieldViews } from '@/misc/CountMode';
 
+export const TransformOperations = [] as const;
+
+export type TransformDefinition = {
+  operation: (typeof TransformOperations)[number];
+};
+
+export type ComputedField = {
+  id: string;
+  name: string;
+  source: string;
+  transform: TransformDefinition;
+};
+
 /**
  * Read-only logical access; values are stored, written and migrated through RecordField.
  * Each field has exactly one same-ID identity view, preserving its name, type,

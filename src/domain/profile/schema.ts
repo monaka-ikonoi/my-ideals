@@ -10,6 +10,7 @@ import {
   buildRecordFields,
   getRootField,
 } from './record';
+import { TransformOperations } from './recordView';
 
 export const CURRENT_PROFILE_VERSION = 2;
 
@@ -55,6 +56,18 @@ export const RecordFieldsSchema = z
   })
   .refine(fields => uniqBy(fields, 'id').length === fields.length, 'Duplicate field IDs');
 
+export const ComputedFieldSchema = z.object({
+  id: RecordFieldIdSchema,
+  name: RecordFieldNameSchema,
+  source: RecordFieldIdSchema,
+  transform: z.object({ operation: z.enum(TransformOperations) }),
+});
+
+export const ComputedFieldsSchema = z
+  .array(ComputedFieldSchema)
+  .max(RECORD_FIELDS_MAX)
+  .refine(fields => uniqBy(fields, 'id').length === fields.length, 'Duplicate field IDs');
+
 const ProfileBaseSchema = {
   magic: z.literal('my-ideals-profile'),
   id: z.nanoid(),
@@ -82,6 +95,7 @@ const ProfileV2Schema = z.discriminatedUnion('mode', [
     version: z.literal(2),
     mode: z.literal('custom'),
     customFields: RecordFieldsSchema,
+    computedFields: ComputedFieldsSchema.optional(),
   }),
 ]);
 
@@ -103,6 +117,25 @@ export const ProfileSchema = z
     const fields = buildRecordFields(data);
     const rootField = getRootField(fields);
     const fieldTypes = new Map(fields.map(field => [field.id, field.type]));
+
+    if (data.mode === 'custom') {
+      data.computedFields?.forEach((field, index) => {
+        if (fieldTypes.has(field.id)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `Duplicate field id: ${field.id}`,
+            path: ['computedFields', index, 'id'],
+          });
+        }
+        if (!fieldTypes.has(field.source)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `Unrecognized source field id: ${field.source}`,
+            path: ['computedFields', index, 'source'],
+          });
+        }
+      });
+    }
 
     for (const [collectionId, items] of Object.entries(data.collections)) {
       for (const [itemId, record] of Object.entries(items)) {
