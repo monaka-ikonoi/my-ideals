@@ -70,27 +70,27 @@ export const RecordFieldsSchema = z
     });
   });
 
-const ProfileV1BaseSchema = {
+const ProfileBaseSchema = {
   magic: z.literal('my-ideals-profile'),
   id: z.nanoid(),
   name: z.string(),
   template: ProfileTemplateInfoSchema,
   flags: z.array(z.enum(Object.values(ProfileFlags))).optional(),
-  customFields: RecordFieldsSchema.optional(),
   selectedMembers: z.array(z.string()).default([]),
   collections: z.record(z.string(), z.record(z.string(), ItemRecordSchema)),
   lastModified: z.number().default(0),
 };
 
 const ProfileV1Schema = z.object({
-  ...ProfileV1BaseSchema,
+  ...ProfileBaseSchema,
   version: z.literal(1),
 });
 
 const ProfileV2Schema = z.object({
-  ...ProfileV1BaseSchema,
+  ...ProfileBaseSchema,
   version: z.literal(2),
   mode: z.enum(RecordModes),
+  customFields: RecordFieldsSchema.optional(),
 });
 
 export const ProfileSchema = z
