@@ -7,7 +7,6 @@ import { ImageOptionsContext } from '@/contexts/imageOptions';
 import { useTemplate } from '@/contexts/template';
 import { useActiveProfile } from '@/stores/profileSessionStore';
 import { useSettingsStore, type ProfileOptions } from '@/stores/settingsStore';
-import { getPrimaryField } from '@/domain/profile';
 import { readFieldView } from '@/utils/recordUtils';
 import { downloadFile, shareAPISupported, shareFile } from '@/utils/fileUtils';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
@@ -68,18 +67,16 @@ export function ImageGenerateModal({
 }: ImageGenerateModalProps) {
   const { t, i18n } = useTranslation();
 
-  const { profileId, profileName, fields, fieldViews, recordMode, primaryField, statusMap } =
-    useActiveProfile(
-      useShallow(state => ({
-        profileId: state.profile.id,
-        profileName: state.profile.name,
-        fields: state.fields,
-        fieldViews: state.fieldViews,
-        recordMode: state.profile.mode,
-        primaryField: getPrimaryField(state.fields),
-        statusMap: state.profile.collections,
-      }))
-    );
+  const { profileId, profileName, fields, fieldViews, recordMode, statusMap } = useActiveProfile(
+    useShallow(state => ({
+      profileId: state.profile.id,
+      profileName: state.profile.name,
+      fields: state.fields,
+      fieldViews: state.fieldViews,
+      recordMode: state.profile.mode,
+      statusMap: state.profile.collections,
+    }))
+  );
   const { name: templateName, id: templateId, layout: templateLayout } = useTemplate();
 
   const [step, setStep] = useState<Step>(() => (preSelectedId ? 'customize' : 'select'));
@@ -105,11 +102,8 @@ export function ImageGenerateModal({
   const savedBadges = savedOptions?.badges;
   const customBadges = useMemo(() => {
     if (savedBadges) return savedBadges;
-
-    return recordMode === 'count'
-      ? countModeBadgeProps(BADGE_PROPS.defaults)
-      : { [primaryField.id]: BADGE_PROPS.defaults };
-  }, [savedBadges, recordMode, primaryField]);
+    return recordMode === 'count' ? countModeBadgeProps(BADGE_PROPS.defaults) : NO_BADGES;
+  }, [savedBadges, recordMode]);
 
   const badges = showBadges ? customBadges : NO_BADGES;
   const badgeArrangement = savedOptions?.badgeArrangement ?? BADGE_PROPS.defaults.arrangement;
