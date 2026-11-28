@@ -11,6 +11,7 @@ import {
   getRootField,
   type RecordMode,
 } from './record';
+import { TransformOperations } from './recordView';
 
 export const CURRENT_PROFILE_VERSION = 2;
 
@@ -70,6 +71,31 @@ export const RecordFieldsSchema = z
     });
   });
 
+export const ComputedFieldSchema = z.object({
+  id: RecordFieldIdSchema,
+  name: RecordFieldNameSchema,
+  source: RecordFieldIdSchema,
+  transform: z.object({ operation: z.enum(TransformOperations) }),
+});
+
+export const ComputedFieldsSchema = z
+  .array(ComputedFieldSchema)
+  .max(RECORD_FIELDS_MAX)
+  .superRefine((fields, ctx) => {
+    const idCounts = new Map<string, number>();
+    for (const field of fields) idCounts.set(field.id, (idCounts.get(field.id) ?? 0) + 1);
+
+    fields.forEach((field, index) => {
+      if (idCounts.get(field.id)! > 1) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Duplicate field id: ${field.id}`,
+          path: [index, 'id'],
+        });
+      }
+    });
+  });
+
 const ProfileBaseSchema = {
   magic: z.literal('my-ideals-profile'),
   id: z.nanoid(),
@@ -91,6 +117,7 @@ const ProfileV2Schema = z.object({
   version: z.literal(2),
   mode: z.enum(RecordModes),
   customFields: RecordFieldsSchema.optional(),
+  computedFields: ComputedFieldsSchema.optional(),
 });
 
 export const ProfileSchema = z
@@ -119,6 +146,16 @@ export const ProfileSchema = z
       });
       return;
     }
+
+    data.computedFields?.forEach((field, index) => {
+      if (fieldTypes.has(field.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Duplicate field id: ${field.id}`,
+          path: ['computedFields', index, 'id'],
+        });
+      }
+    });
 
     const fields = buildRecordFields(data);
     const rootField = getRootField(fields);

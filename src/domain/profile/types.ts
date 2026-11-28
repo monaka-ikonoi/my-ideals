@@ -1,5 +1,6 @@
 import { type ProfileFlag } from './flags';
 import { type ItemRecord, type RecordField, type RecordMode } from './record';
+import { type ComputedField } from './recordView';
 
 export type ProfileTemplateInfo = {
   id: string;
@@ -19,6 +20,7 @@ export type Profile = {
   flags?: ProfileFlag[];
   mode: RecordMode;
   customFields?: RecordField[];
+  computedFields?: ComputedField[];
   selectedMembers: string[];
   collections: ProfileCollection;
   lastModified: number;
