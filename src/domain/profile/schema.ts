@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { uniqBy } from 'lodash-es';
 import { debugLog } from '@/utils/debug';
 import { ProfileFlags } from './flags';
 import {
@@ -49,24 +50,10 @@ export const RecordFieldsSchema = z
   .array(RecordFieldSchema)
   .min(1, 'At least one field must be defined')
   .max(RECORD_FIELDS_MAX)
-  .superRefine((fields, ctx) => {
-    if (fields.filter(field => field.primary).length !== 1) {
-      ctx.addIssue({ code: 'custom', message: 'Exactly one field must be marked primary' });
-    }
-
-    const idCounts = new Map<string, number>();
-    for (const field of fields) idCounts.set(field.id, (idCounts.get(field.id) ?? 0) + 1);
-
-    fields.forEach((field, index) => {
-      if (idCounts.get(field.id)! > 1) {
-        ctx.addIssue({
-          code: 'custom',
-          message: `Duplicate field id: ${field.id}`,
-          path: [index, 'id'],
-        });
-      }
-    });
-  });
+  .refine(fields => fields.filter(field => field.primary).length === 1, {
+    message: 'Exactly one field must be marked primary',
+  })
+  .refine(fields => uniqBy(fields, 'id').length === fields.length, 'Duplicate field IDs');
 
 const ProfileBaseSchema = {
   magic: z.literal('my-ideals-profile'),
