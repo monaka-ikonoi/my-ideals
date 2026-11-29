@@ -6,7 +6,6 @@ import {
   RECORD_FIELDS_MAX,
   RecordFieldIdSchema,
   RecordFieldNameSchema,
-  RecordFieldsSchema,
 } from '@/domain/profile';
 import { normalizeStatusBoolean, normalizeStatusNumber } from '@/utils/utils';
 import { FieldTypes, type DraftField, newRecordFieldDraftEntry } from './RecordFieldDrafts';
@@ -26,7 +25,7 @@ const controlBoxClass = 'mt-1 flex h-[38px] items-center justify-center';
 
 type RecordFieldCardProps = {
   draft: DraftField;
-  duplicateId: boolean;
+  isIdDuplicate: boolean;
   isFirst: boolean;
   isLast: boolean;
   canRemove: boolean;
@@ -39,7 +38,7 @@ type RecordFieldCardProps = {
 
 function RecordFieldCard({
   draft,
-  duplicateId,
+  isIdDuplicate,
   isFirst,
   isLast,
   canRemove,
@@ -53,7 +52,7 @@ function RecordFieldCard({
 
   const idError = !RecordFieldIdSchema.safeParse(draft.id).success
     ? t('dialog.record-fields.error-id')
-    : duplicateId
+    : isIdDuplicate
       ? t('dialog.record-fields.error-id-duplicate')
       : null;
   const nameError = !RecordFieldNameSchema.safeParse(draft.name).success;
@@ -195,13 +194,6 @@ export function RecordFieldsEditor({ drafts, onChange }: RecordFieldsEditorProps
 
   const hasSource = drafts.some(draft => draft.source);
 
-  const validation = RecordFieldsSchema.safeParse(drafts);
-  const duplicateIndexes = new Set(
-    validation.error?.issues
-      .filter(issue => issue.code === 'custom' && issue.path[1] === 'id')
-      .map(issue => issue.path[0])
-  );
-
   const patchDraft = (key: string, patch: Partial<DraftField>) =>
     onChange(drafts.map(draft => (draft.key === key ? { ...draft, ...patch } : draft)));
 
@@ -235,7 +227,7 @@ export function RecordFieldsEditor({ drafts, onChange }: RecordFieldsEditorProps
           <RecordFieldCard
             key={draft.key}
             draft={draft}
-            duplicateId={duplicateIndexes.has(index)}
+            isIdDuplicate={drafts.some(other => other.key !== draft.key && other.id === draft.id)}
             isFirst={index === 0}
             isLast={index === drafts.length - 1}
             canRemove={drafts.length > 1 && !draft.source}
