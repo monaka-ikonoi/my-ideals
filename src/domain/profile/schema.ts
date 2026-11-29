@@ -6,10 +6,8 @@ import {
   RECORD_FIELD_ID_PATTERN,
   RECORD_FIELD_NAME_MAX_LENGTH,
   RECORD_FIELDS_MAX,
-  RecordModes,
   buildRecordFields,
   getRootField,
-  type RecordMode,
 } from './record';
 
 export const CURRENT_PROFILE_VERSION = 2;
@@ -86,12 +84,19 @@ const ProfileV1Schema = z.object({
   version: z.literal(1),
 });
 
-const ProfileV2Schema = z.object({
-  ...ProfileBaseSchema,
-  version: z.literal(2),
-  mode: z.enum(RecordModes),
-  customFields: RecordFieldsSchema.optional(),
-});
+const ProfileV2Schema = z.discriminatedUnion('mode', [
+  z.object({
+    ...ProfileBaseSchema,
+    version: z.literal(2),
+    mode: z.enum(['standard', 'count']),
+  }),
+  z.object({
+    ...ProfileBaseSchema,
+    version: z.literal(2),
+    mode: z.literal('custom'),
+    customFields: RecordFieldsSchema,
+  }),
+]);
 
 export const ProfileSchema = z
   .discriminatedUnion('version', [ProfileV1Schema, ProfileV2Schema])
@@ -101,25 +106,13 @@ export const ProfileSchema = z
         ...data,
         version: 2,
         flags: data.flags?.filter(flag => flag !== ProfileFlags.ENABLE_COUNT),
-        mode: (data.flags?.includes(ProfileFlags.ENABLE_COUNT)
-          ? 'count'
-          : 'standard') as RecordMode,
+        mode: data.flags?.includes(ProfileFlags.ENABLE_COUNT) ? 'count' : 'standard',
       };
       debugLog.schema.log(`Upgraded profile ${data.name} (${data.id}) from version 1 to version 2`);
     }
     return data;
   })
   .superRefine((data, ctx) => {
-    if (data.mode === 'custom' && !data.customFields) {
-      ctx.issues.push({
-        code: 'invalid_type',
-        expected: 'array',
-        input: data.customFields,
-        path: ['customFields'],
-      });
-      return;
-    }
-
     const fields = buildRecordFields(data);
     const rootField = getRootField(fields);
     const fieldTypes = new Map(fields.map(field => [field.id, field.type]));
