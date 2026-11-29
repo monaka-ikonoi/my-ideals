@@ -70,7 +70,7 @@ function RecordFieldCard({
             onChange={e => onChange({ id: e.target.value })}
             className={`mt-1 w-full font-mono ${inputClass} ${idError ? invalidClass : validClass}`}
           />
-          {idError && <p className={errorClass}>{idError}</p>}
+          {draft.isNew && idError && <p className={errorClass}>{idError}</p>}
         </div>
 
         <div className="w-32">
