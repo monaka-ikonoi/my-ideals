@@ -23,7 +23,7 @@ export function CollectionEditModal({ collectionId, onClose }: CollectionEditMod
   const { t } = useTranslation();
 
   const allMembers = useTemplate().members;
-  const collection = useTemplate().collections.find(c => c.id === collectionId)!;
+  const collection = useTemplate().collectionsById.get(collectionId)!;
 
   const availableMembers = useMemo(() => {
     const members = new Set<string>();
