@@ -1,4 +1,6 @@
 import type { TFunction } from 'i18next';
+import type { CollectionContextData } from '@/contexts/collection';
+import type { TemplateCollectionItem } from '@/domain/template';
 import {
   getRootField,
   type ItemRecord,
@@ -31,11 +33,12 @@ export const writeField = (
   field.root ? value : { ...(typeof record === 'object' ? record : {}), [field.id]: value };
 
 export const readFieldView = (
-  record: ItemRecord | undefined,
-  fieldView: RecordFieldView
+  fieldView: RecordFieldView,
+  context: CollectionContextData,
+  item: TemplateCollectionItem
 ): RecordValue => {
-  const value = readField(record, fieldView.source);
-  return fieldView.transform ? fieldView.transform(value) : value;
+  const value = readField(context.records[item.id], fieldView.source);
+  return fieldView.transform ? fieldView.transform(value, context, item) : value;
 };
 
 export const resolveSpecialFieldName = (

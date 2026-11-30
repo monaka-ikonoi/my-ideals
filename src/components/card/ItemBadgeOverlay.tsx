@@ -1,22 +1,15 @@
-import type { ItemRecord, RecordFieldView } from '@/domain/profile';
+import type { RecordFieldView } from '@/domain/profile';
+import type { TemplateCollectionItem } from '@/domain/template';
+import { useCollectionContext } from '@/contexts/collection';
 import { useImageOptions } from '@/contexts/imageOptions';
-import {
-  getVisibleBadges,
-  type BadgeMap,
-  type BadgePosition,
-  type VisibleBadge,
-} from './BadgeProps';
+import { getVisibleBadges, type BadgePosition, type VisibleBadge } from './BadgeProps';
 import { ItemBadge } from './ItemBadge';
 import { ItemBadgeGroup } from './ItemBadgeGroup';
 
-function groupBadgesByPosition(
-  fieldViews: RecordFieldView[],
-  badges: BadgeMap,
-  record: ItemRecord | undefined
-): [BadgePosition, VisibleBadge[]][] {
+function groupBadgesByPosition(badges: VisibleBadge[]): [BadgePosition, VisibleBadge[]][] {
   const groups = new Map<BadgePosition, VisibleBadge[]>();
 
-  for (const badge of getVisibleBadges(fieldViews, badges, record)) {
+  for (const badge of badges) {
     const group = groups.get(badge.config.position);
     if (group) group.push(badge);
     else groups.set(badge.config.position, [badge]);
@@ -27,20 +20,21 @@ function groupBadgesByPosition(
 
 type ItemBadgeOverlayProps = {
   fieldViews: RecordFieldView[];
-  record: ItemRecord | undefined;
-  rotated?: boolean;
+  item: TemplateCollectionItem;
 };
 
-export function ItemBadgeOverlay({ fieldViews, record, rotated }: ItemBadgeOverlayProps) {
+export function ItemBadgeOverlay({ fieldViews, item }: ItemBadgeOverlayProps) {
+  const context = useCollectionContext();
   const { badges, badgeArrangement } = useImageOptions();
-  const groups = groupBadgesByPosition(fieldViews, badges, record);
+
+  const groups = groupBadgesByPosition(getVisibleBadges(fieldViews, badges, context, item));
 
   return groups.map(([position, group]) => (
     <ItemBadgeGroup
       key={position}
       position={position}
       arrangement={badgeArrangement}
-      rotated={rotated}
+      rotated={item.rotated}
     >
       {group.map(({ fieldView, value, config }) => (
         <ItemBadge
@@ -48,7 +42,7 @@ export function ItemBadgeOverlay({ fieldViews, record, rotated }: ItemBadgeOverl
           fieldView={fieldView}
           value={value}
           config={config}
-          rotated={rotated}
+          rotated={item.rotated}
         />
       ))}
     </ItemBadgeGroup>

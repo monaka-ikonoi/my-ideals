@@ -1,3 +1,5 @@
+import type { CollectionContextData } from '@/contexts/collection';
+import type { TemplateCollectionItem } from '@/domain/template';
 import {
   buildRecordFields,
   type RecordField,
@@ -30,7 +32,11 @@ export type RecordFieldView = {
   id: string;
   name: string;
   source: RecordField;
-  transform?: (value: RecordValue) => RecordValue;
+  transform?: (
+    value: RecordValue,
+    context: CollectionContextData,
+    item: TemplateCollectionItem
+  ) => RecordValue;
 };
 
 export const buildRecordFieldViews = (source: RecordModeSource): RecordFieldView[] => {

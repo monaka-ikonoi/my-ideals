@@ -1,4 +1,6 @@
-import { type ItemRecord, type RecordFieldView } from '@/domain/profile';
+import type { CollectionContextData } from '@/contexts/collection';
+import type { RecordFieldView } from '@/domain/profile';
+import type { TemplateCollectionItem } from '@/domain/template';
 import { readFieldView } from '@/utils/recordUtils';
 import { normalizeStatusBoolean, normalizeStatusNumber } from '@/utils/utils';
 
@@ -19,7 +21,10 @@ export type FilterGroup = {
 
 export type FilterExpression = FilterGroup | null;
 
-export type RecordPredicate = (record: ItemRecord | undefined) => boolean;
+export type RecordPredicate = (
+  context: CollectionContextData,
+  item: TemplateCollectionItem
+) => boolean;
 
 const compareNumber = (value: number, op: NumberFilterOperator, threshold: number): boolean => {
   switch (op) {
@@ -41,10 +46,11 @@ const buildConditionPredicate = (
   condition: FieldCondition
 ): RecordPredicate =>
   condition.type === 'boolean'
-    ? record => normalizeStatusBoolean(readFieldView(record, fieldView)) === condition.value
-    : record =>
+    ? (context, item) =>
+        normalizeStatusBoolean(readFieldView(fieldView, context, item)) === condition.value
+    : (context, item) =>
         compareNumber(
-          normalizeStatusNumber(readFieldView(record, fieldView)),
+          normalizeStatusNumber(readFieldView(fieldView, context, item)),
           condition.op,
           condition.value
         );
@@ -69,8 +75,8 @@ export function buildFilterPredicate(
     if (predicates.length === 0) return null;
 
     return node.operator === 'and'
-      ? record => predicates.every(predicate => predicate(record))
-      : record => predicates.some(predicate => predicate(record));
+      ? (context, item) => predicates.every(predicate => predicate(context, item))
+      : (context, item) => predicates.some(predicate => predicate(context, item));
   };
 
   return compile(expression);

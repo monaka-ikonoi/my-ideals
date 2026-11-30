@@ -5,6 +5,7 @@ import {
   useActiveProfile,
   useProfileSessionStore,
 } from '@/stores/profileSessionStore';
+import { buildCollectionContext } from '@/contexts/collection';
 import { useTemplate } from '@/contexts/template';
 import { type TemplateCollection } from '@/domain/template';
 import {
@@ -94,14 +95,15 @@ function useVisibleCollections(
   filteredCollections: TemplateCollection[],
   predicate: RecordPredicate | null
 ) {
+  const { collectionsById } = useTemplate();
   return useMemo(() => {
     if (!predicate) return filteredCollections;
 
     debugLog.perf.time(`Apply visible filter`);
     const result = filteredCollections.reduce<TemplateCollection[]>((acc, collection) => {
-      const items = collection.items.filter(item =>
-        predicate(cachedStatus[collection.id]?.[item.id])
-      );
+      const originalCollection = collectionsById.get(collection.id)!;
+      const context = buildCollectionContext(originalCollection, cachedStatus[collection.id]);
+      const items = collection.items.filter(item => predicate(context, item));
 
       if (items.length > 0) {
         // Reuse the original reference when every item passed the filter.
@@ -112,7 +114,7 @@ function useVisibleCollections(
 
     debugLog.perf.timeEnd(`Apply visible filter`);
     return result;
-  }, [filteredCollections, cachedStatus, predicate]);
+  }, [filteredCollections, collectionsById, cachedStatus, predicate]);
 }
 
 export function useCollectionFilter() {

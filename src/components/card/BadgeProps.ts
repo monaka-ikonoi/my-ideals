@@ -10,7 +10,9 @@ import {
   QuestionMarkCircleIcon,
   XCircleIcon,
 } from '@heroicons/react/24/solid';
-import type { ItemRecord, RecordFieldView, RecordValue } from '@/domain/profile';
+import type { CollectionContextData } from '@/contexts/collection';
+import type { RecordFieldView, RecordValue } from '@/domain/profile';
+import type { TemplateCollectionItem } from '@/domain/template';
 import { readFieldView } from '@/utils/recordUtils';
 
 const POSITIONS = [
@@ -103,7 +105,8 @@ export type VisibleBadge = { fieldView: RecordFieldView; value: RecordValue; con
 export function getVisibleBadges(
   fieldViews: RecordFieldView[],
   badges: BadgeMap,
-  record: ItemRecord | undefined
+  context: CollectionContextData,
+  item: TemplateCollectionItem
 ): VisibleBadge[] {
   const visible: VisibleBadge[] = [];
 
@@ -112,7 +115,7 @@ export function getVisibleBadges(
     const config = badges[fieldView.id];
     if (!config) continue;
 
-    const value = readFieldView(record, fieldView);
+    const value = readFieldView(fieldView, context, item);
     if (!value) continue;
 
     visible.push({ fieldView, value, config });

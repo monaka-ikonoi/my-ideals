@@ -81,9 +81,7 @@ export const ItemCard = memo(function ItemCard({
         dimmed={dimmed}
         eager={mode === 'export'}
       >
-        {showBadges && (
-          <ItemBadgeOverlay fieldViews={fieldViews} record={record} rotated={item.rotated} />
-        )}
+        {showBadges && <ItemBadgeOverlay fieldViews={fieldViews} item={item} />}
 
         <ItemCaption name={item.name} mode={mode}>
           {captionField && (

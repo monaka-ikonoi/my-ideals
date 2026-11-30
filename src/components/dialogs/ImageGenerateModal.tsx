@@ -3,6 +3,11 @@ import { useShallow } from 'zustand/shallow';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import type { TemplateCollection, TemplateCollectionItem } from '@/domain/template';
+import {
+  CollectionContext,
+  buildCollectionContext,
+  type CollectionContextData,
+} from '@/contexts/collection';
 import { ImageOptionsContext } from '@/contexts/imageOptions';
 import { useTemplate } from '@/contexts/template';
 import { useActiveProfile } from '@/stores/profileSessionStore';
@@ -24,8 +29,6 @@ import { computeItemWidth, resolveLayout } from '@/utils/layoutUtils';
 import { countModeBadgeProps } from '@/misc/CountMode';
 
 type Step = 'select' | 'customize' | 'preview';
-
-type PreviewItem = { collection: TemplateCollection; item: TemplateCollectionItem };
 
 const NO_BADGES: BadgeMap = {};
 
@@ -78,7 +81,12 @@ export function ImageGenerateModal({
       statusMap: state.profile.collections,
     }))
   );
-  const { name: templateName, id: templateId, layout: templateLayout } = useTemplate();
+  const {
+    name: templateName,
+    id: templateId,
+    layout: templateLayout,
+    collectionsById,
+  } = useTemplate();
   const imageFieldViews = useMemo(
     () =>
       recordMode === 'count' ? fieldViews.filter(view => view.id !== DEFAULT_FIELD_ID) : fieldViews,
@@ -196,37 +204,35 @@ export function ImageGenerateModal({
 
   // standard mode use the first checked one, others prefers the one with most visible badges.
   const previewItem = useMemo(() => {
-    let candidate: PreviewItem | null = null;
+    let candidate: { context: CollectionContextData; item: TemplateCollectionItem } | null = null;
     let maxBadgeCount = 0;
 
     for (const collection of selectedCollections) {
+      const originalCollection = collectionsById.get(collection.id)!;
+      const context = buildCollectionContext(originalCollection, statusMap[collection.id]);
       for (const item of collection.items) {
-        if (!candidate) candidate = { collection, item };
-        const record = statusMap[collection.id]?.[item.id];
+        if (!candidate) candidate = { context, item };
 
         if (recordMode === 'standard') {
-          if (readFieldView(record, imageFieldViews[0])) {
-            candidate = { collection, item };
-            return candidate;
-          }
+          if (readFieldView(imageFieldViews[0], context, item)) return { context, item };
           continue;
         }
 
-        const badgeCount = getVisibleBadges(imageFieldViews, badges, record).length;
+        const badgeCount = getVisibleBadges(imageFieldViews, badges, context, item).length;
         if (badgeCount > maxBadgeCount) {
-          candidate = { collection, item };
+          candidate = { context, item };
           maxBadgeCount = badgeCount;
         }
       }
     }
 
     return candidate;
-  }, [selectedCollections, statusMap, recordMode, imageFieldViews, badges]);
+  }, [selectedCollections, collectionsById, statusMap, recordMode, imageFieldViews, badges]);
 
   const imageCardLayout = useMemo(
     () =>
       resolveLayout(
-        imageOptions.flatten ? undefined : previewItem?.collection.layout,
+        imageOptions.flatten ? undefined : previewItem?.context.collection.layout,
         templateLayout
       ),
     [previewItem, templateLayout, imageOptions.flatten]
@@ -431,16 +437,18 @@ export function ImageGenerateModal({
                         }}
                       >
                         <ImageOptionsContext value={previewOptions}>
-                          <ItemCard
-                            collectionId={previewItem.collection.id}
-                            item={previewItem.item}
-                            mode="export"
-                            aspectRatio={imageCardLayout.aspectRatio}
-                            fields={fields}
-                            fieldViews={imageFieldViews}
-                            recordMode={recordMode}
-                            record={statusMap[previewItem.collection.id]?.[previewItem.item.id]}
-                          />
+                          <CollectionContext value={previewItem.context}>
+                            <ItemCard
+                              collectionId={previewItem.context.collection.id}
+                              item={previewItem.item}
+                              mode="export"
+                              aspectRatio={imageCardLayout.aspectRatio}
+                              fields={fields}
+                              fieldViews={imageFieldViews}
+                              recordMode={recordMode}
+                              record={previewItem.context.records[previewItem.item.id]}
+                            />
+                          </CollectionContext>
                         </ImageOptionsContext>
                       </div>
                     )}
