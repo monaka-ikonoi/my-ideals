@@ -5,7 +5,7 @@ import {
   type RecordField,
   type RecordValue,
 } from '@/domain/profile';
-import { type FieldMigration } from '@/services/recordMode';
+import { type FieldMigration } from '@/services/recordMigration';
 import { normalizeStatusNumber } from '@/utils/utils';
 
 export const FieldTypes = ['boolean', 'number'] as const;

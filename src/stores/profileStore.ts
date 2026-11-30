@@ -15,7 +15,7 @@ import { getProfileStorage } from '@/storage/ProfileStorage';
 import { debugLog } from '@/utils/debug';
 import { writeField } from '@/utils/recordUtils';
 import { syncProfileWithTemplate } from '@/services/syncProfile';
-import { applyRecordMode, type FieldMigration } from '@/services/recordMode';
+import { applyRecordMode, type FieldMigration } from '@/services/recordMigration';
 import { useSettingsStore } from './settingsStore';
 
 export type LoadedProfile = {
