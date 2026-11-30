@@ -10,7 +10,10 @@ import { LoadingPage } from './ui/LoadingPage';
 
 function TemplateScope({ children }: { children: React.ReactNode }) {
   const template = useActiveProfile(state => state.template);
-  const value = useMemo(() => (template ? buildTemplateContext(template) : null), [template]);
+
+  if (!template) throw new Error('TemplateScope requires a loaded template');
+
+  const value = useMemo(() => buildTemplateContext(template), [template]);
   return <TemplateContext value={value}>{children}</TemplateContext>;
 }
 

@@ -6,6 +6,8 @@ type TemplateContextValue = Template & {
   formatImageUrl: (collectionId: string, item: TemplateCollectionItem) => string;
 };
 
+export const TemplateContext = createContext<TemplateContextValue>(null!);
+
 export function buildTemplateContext(template: Template): TemplateContextValue {
   return {
     ...template,
@@ -20,8 +22,6 @@ export function buildTemplateContext(template: Template): TemplateContextValue {
     },
   };
 }
-
-export const TemplateContext = createContext<TemplateContextValue | null>(null);
 
 export function useTemplate(): TemplateContextValue {
   const template = use(TemplateContext);
