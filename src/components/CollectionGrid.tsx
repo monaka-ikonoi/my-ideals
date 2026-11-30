@@ -1,6 +1,5 @@
 import { memo, useMemo } from 'react';
 import { type TemplateCollection } from '@/domain/template';
-import { useActiveProfile } from '@/stores/profileSessionStore';
 import { useTemplate } from '@/contexts/template';
 import { debugLog } from '@/utils/debug';
 import {
@@ -25,10 +24,14 @@ export const CollectionGrid = memo(function CollectionGrid({
 }: CollectionGridProps) {
   debugLog.render.log(`CollectionGrid: ${collection.id}`);
 
-  const statusMap = useActiveProfile(state => state.profile.collections[collection.id]);
+  const { collectionsById, layout: templateLayout } = useTemplate();
+  const originalCollection = collectionsById.get(collection.id)!;
+  const content = useMemo(
+    () => [{ collection: originalCollection, items: collection.items }],
+    [originalCollection, collection.items]
+  );
 
   const collectionLayout = collection.layout;
-  const templateLayout = useTemplate().layout;
   const computedLayout = useMemo<ResolvedLayout>(() => {
     const computedColumns = columns ? columns : resolveColumns(collectionLayout, templateLayout);
     return {
@@ -38,15 +41,5 @@ export const CollectionGrid = memo(function CollectionGrid({
     };
   }, [columns, collectionLayout, templateLayout]);
 
-  return (
-    <ImageGrid
-      items={collection.items.map(item => ({
-        collection: collection.id,
-        item,
-        record: statusMap?.[item.id],
-      }))}
-      layout={computedLayout}
-      mode={mode}
-    />
-  );
+  return <ImageGrid content={content} layout={computedLayout} mode={mode} />;
 });

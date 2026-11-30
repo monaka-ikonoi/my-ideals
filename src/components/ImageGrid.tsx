@@ -1,31 +1,49 @@
 import { memo, useMemo } from 'react';
 import { useShallow } from 'zustand/shallow';
-import { type TemplateCollectionItem } from '@/domain/template';
-import { type ItemRecord } from '@/domain/profile';
+import { type TemplateCollection, type TemplateCollectionItem } from '@/domain/template';
+import { EMPTY_COLLECTION_RECORDS } from '@/domain/profile';
 import { useActiveProfile } from '@/stores/profileSessionStore';
 import { debugLog } from '@/utils/debug';
 import { type ResolvedLayout } from '@/utils/layoutUtils';
+import {
+  CollectionContext,
+  buildCollectionContext,
+  type CollectionContextData,
+} from '@/contexts/collection';
 import { ItemCard } from './card/ItemCard';
 import { type ItemCardMode } from './card/types';
 
-type ImageGridItem = {
-  collection: string;
-  item: TemplateCollectionItem;
-  record: ItemRecord;
+type CollectionScopeProps = {
+  collection: Readonly<TemplateCollection>;
+  children: (context: CollectionContextData) => React.ReactNode;
+};
+
+function CollectionScope({ collection, children }: CollectionScopeProps) {
+  const records = useActiveProfile(
+    state => state.profile.collections[collection.id] ?? EMPTY_COLLECTION_RECORDS
+  );
+  const context = useMemo(() => buildCollectionContext(collection, records), [collection, records]);
+
+  return <CollectionContext value={context}>{children(context)}</CollectionContext>;
+}
+
+export type ImageGridContent = {
+  collection: Readonly<TemplateCollection>;
+  items: readonly TemplateCollectionItem[];
 };
 
 type ImageGridProps = {
-  items: ImageGridItem[];
+  content: readonly ImageGridContent[];
   layout: ResolvedLayout;
   mode?: ItemCardMode;
 };
 
 export const ImageGrid = memo(function ImageGrid({
-  items,
+  content,
   layout,
   mode = 'normal',
 }: ImageGridProps) {
-  debugLog.render.log(`ImageGrid: ${items.length} items`);
+  debugLog.render.log(`ImageGrid: ${content.length} collections`);
 
   const { fields, fieldViews, recordMode } = useActiveProfile(
     useShallow(state => ({
@@ -70,28 +88,34 @@ export const ImageGrid = memo(function ImageGrid({
             } as React.CSSProperties)
       }
     >
-      {items.map(({ collection, item, record }) => (
-        <div
-          key={`${collection}|${item.id}`}
-          className={item.rotated ? 'col-span-2 justify-self-center' : undefined}
-          style={
-            item.rotated
-              ? // Limit the computed width of rotated items to 100% to avoid overflow.
-                { width: `min(calc((100% - var(--gap)) * ${rotatedWidthFactor}), 100%)` }
-              : undefined
+      {content.map(({ collection, items }) => (
+        <CollectionScope key={collection.id} collection={collection}>
+          {({ records }) =>
+            items.map(item => (
+              <div
+                key={item.id}
+                className={item.rotated ? 'col-span-2 justify-self-center' : undefined}
+                style={
+                  item.rotated
+                    ? // Limit the computed width of rotated items to 100% to avoid overflow.
+                      { width: `min(calc((100% - var(--gap)) * ${rotatedWidthFactor}), 100%)` }
+                    : undefined
+                }
+              >
+                <ItemCard
+                  collectionId={collection.id}
+                  item={item}
+                  mode={mode}
+                  aspectRatio={layout.aspectRatio}
+                  fields={fields}
+                  fieldViews={fieldViews}
+                  recordMode={recordMode}
+                  record={records[item.id]}
+                />
+              </div>
+            ))
           }
-        >
-          <ItemCard
-            collectionId={collection}
-            item={item}
-            mode={mode}
-            aspectRatio={layout.aspectRatio}
-            fields={fields}
-            fieldViews={fieldViews}
-            recordMode={recordMode}
-            record={record}
-          />
-        </div>
+        </CollectionScope>
       ))}
     </div>
   );

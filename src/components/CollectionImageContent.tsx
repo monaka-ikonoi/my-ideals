@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import type { TemplateCollection } from '@/domain/template';
 import { ImageOptionsContext, type ImageRenderOptions } from '@/contexts/imageOptions';
 import { useTemplate } from '@/contexts/template';
-import { useActiveProfile } from '@/stores/profileSessionStore';
 import { APP_NAME, LONG_VERSION } from '@/utils/appInfo';
 import { resolveLayout } from '@/utils/layoutUtils';
 import { CollectionGrid } from './CollectionGrid';
@@ -19,22 +18,19 @@ type CollectionImageContentProps = {
 };
 
 function FlattenedCollectionGrid({ collections }: { collections: TemplateCollection[] }) {
-  const statusMaps = useActiveProfile(state => state.profile.collections);
-  const flattenedItems = useMemo(
+  const { collectionsById, layout: templateLayout } = useTemplate();
+
+  const content = useMemo(
     () =>
-      collections.flatMap(collection =>
-        collection.items.map(item => ({
-          collection: collection.id,
-          item,
-          record: statusMaps?.[collection.id]?.[item.id],
-        }))
-      ),
-    [collections, statusMaps]
+      collections.map(collection => ({
+        collection: collectionsById.get(collection.id)!,
+        items: collection.items,
+      })),
+    [collections, collectionsById]
   );
+  const layout = useMemo(() => resolveLayout(templateLayout), [templateLayout]);
 
-  const layout = resolveLayout(useTemplate().layout);
-
-  return <ImageGrid items={flattenedItems} layout={layout} mode="export" />;
+  return <ImageGrid content={content} layout={layout} mode="export" />;
 }
 
 export function CollectionImageContent({
