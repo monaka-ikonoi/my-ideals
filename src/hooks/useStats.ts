@@ -1,14 +1,10 @@
 import { useMemo, useDeferredValue } from 'react';
 import { useShallow } from 'zustand/shallow';
-import type { TemplateCollection } from '@/domain/template';
-import { getPrimaryField } from '@/domain/profile';
+import { type TemplateCollection } from '@/domain/template';
+import { getPrimaryField, EMPTY_COLLECTION_RECORDS } from '@/domain/profile';
 import { useActiveProfile } from '@/stores/profileSessionStore';
 import { debugLog } from '@/utils/debug';
-import {
-  calculateAggregatedCollectionStats,
-  calculateCollectionStats,
-  EMPTY_COLLECTION_RECORDS,
-} from '@/services/stats';
+import { calculateAggregatedCollectionStats, calculateCollectionStats } from '@/services/stats';
 
 export function useCollectionStats(
   visibleCollections: TemplateCollection,

@@ -1,6 +1,6 @@
-import { buildRecordFields, type Profile } from '@/domain/profile';
-import { createDefaultRecord } from '../utils/recordUtils';
+import { buildRecordFields, type Profile, EMPTY_COLLECTION_RECORDS } from '@/domain/profile';
 import { type Template } from '@/domain/template';
+import { createDefaultRecord } from '../utils/recordUtils';
 import { debugLog } from '../utils/debug';
 
 export type ItemChange = {
@@ -117,7 +117,7 @@ export function syncProfileWithTemplate(
   if (cleanup) {
     // Remove entries not in template and add new entries
     for (const tc of template.collections) {
-      const existing = profile.collections[tc.id] ?? {};
+      const existing = profile.collections[tc.id] ?? EMPTY_COLLECTION_RECORDS;
       collections[tc.id] = {};
 
       for (const item of tc.items) {

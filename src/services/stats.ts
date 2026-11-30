@@ -1,5 +1,5 @@
-import type { Profile, RecordField } from '@/domain/profile';
-import type { TemplateCollection } from '@/domain/template';
+import { type Profile, type RecordField, EMPTY_COLLECTION_RECORDS } from '@/domain/profile';
+import { type TemplateCollection } from '@/domain/template';
 import { readField } from '@/utils/recordUtils';
 import { normalizeStatusNumber } from '@/utils/utils';
 
@@ -24,8 +24,6 @@ export type AggregatedCollectionStats = CollectionStats & {
 };
 
 type CollectionRecords = Profile['collections'][string];
-
-export const EMPTY_COLLECTION_RECORDS: Readonly<CollectionRecords> = {};
 
 type StatsCache<T> = WeakMap<
   TemplateCollection,

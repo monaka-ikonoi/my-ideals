@@ -1,5 +1,6 @@
 import { type ProfileFlag } from './flags';
-import { type ItemRecord, type RecordField, type RecordMode } from './record';
+import { type ProfileCollection } from './collection';
+import { type RecordField, type RecordMode } from './record';
 import { type ComputedField } from './recordView';
 
 export type ProfileTemplateInfo = {
@@ -7,8 +8,6 @@ export type ProfileTemplateInfo = {
   link: string;
   revision: number;
 };
-
-export type ProfileCollection = Record<string, Record<string, ItemRecord>>;
 
 export type Profile = {
   magic: 'my-ideals-profile';

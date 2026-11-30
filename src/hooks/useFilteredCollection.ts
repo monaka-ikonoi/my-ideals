@@ -7,7 +7,11 @@ import {
 } from '@/stores/profileSessionStore';
 import { useTemplate } from '@/contexts/template';
 import { type TemplateCollection } from '@/domain/template';
-import { type ProfileCollection, getPrimaryField } from '@/domain/profile';
+import {
+  type ProfileCollection,
+  getPrimaryField,
+  EMPTY_COLLECTION_RECORDS,
+} from '@/domain/profile';
 import { debugLog } from '@/utils/debug';
 import { readField } from '@/utils/recordUtils';
 import { normalizeStatusBoolean } from '@/utils/utils';
@@ -59,7 +63,7 @@ function useFilteredCollections(
         }
 
         if (hideCompleted) {
-          const status = cachedStatus[collection.id] ?? {};
+          const status = cachedStatus[collection.id] ?? EMPTY_COLLECTION_RECORDS;
 
           if (
             items.every(
