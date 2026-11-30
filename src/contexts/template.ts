@@ -1,7 +1,7 @@
 import { createContext, use } from 'react';
 import type { Template, TemplateCollection, TemplateCollectionItem } from '@/domain/template';
 
-type TemplateContextValue = Template & {
+type TemplateContextValue = Readonly<Template> & {
   collectionsById: ReadonlyMap<string, Readonly<TemplateCollection>>;
   formatImageUrl: (collectionId: string, item: TemplateCollectionItem) => string;
 };
