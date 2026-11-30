@@ -58,5 +58,20 @@ export function applyRecordMode(
   }
 
   profile.mode = mode;
-  profile.customFields = nextCustomFields;
+  if (nextCustomFields) {
+    profile.customFields = nextCustomFields;
+    if (profile.computedFields?.length) {
+      // Computed fields stay bound to their source IDs across record migrations.
+      const fieldIds = new Set(nextCustomFields.map(field => field.id));
+      profile.computedFields = profile.computedFields.filter(
+        field => fieldIds.has(field.source) && !fieldIds.has(field.id)
+      );
+    }
+    if (profile.computedFields?.length === 0) {
+      delete profile.computedFields;
+    }
+  } else {
+    delete profile.customFields;
+    delete profile.computedFields;
+  }
 }
