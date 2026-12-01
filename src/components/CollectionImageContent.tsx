@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import type { RecordFieldView } from '@/domain/profile';
 import type { TemplateCollection } from '@/domain/template';
 import { ImageOptionsContext, type ImageRenderOptions } from '@/contexts/imageOptions';
 import { useTemplate } from '@/contexts/template';
@@ -15,9 +16,13 @@ type CollectionImageContentProps = {
   collections: TemplateCollection[];
   captureTime: string;
   imageOptions: ImageRenderOptions;
+  selectedFieldViews: RecordFieldView[];
 };
 
-function FlattenedCollectionGrid({ collections }: { collections: TemplateCollection[] }) {
+function FlattenedCollectionGrid({
+  collections,
+  selectedFieldViews,
+}: Pick<CollectionImageContentProps, 'collections' | 'selectedFieldViews'>) {
   const { collectionsById, layout: templateLayout } = useTemplate();
 
   const content = useMemo(
@@ -30,7 +35,14 @@ function FlattenedCollectionGrid({ collections }: { collections: TemplateCollect
   );
   const layout = useMemo(() => resolveLayout(templateLayout), [templateLayout]);
 
-  return <ImageGrid content={content} layout={layout} mode="export" />;
+  return (
+    <ImageGrid
+      content={content}
+      layout={layout}
+      mode="export"
+      selectedFieldViews={selectedFieldViews}
+    />
+  );
 }
 
 export function CollectionImageContent({
@@ -41,6 +53,7 @@ export function CollectionImageContent({
   collections,
   captureTime,
   imageOptions,
+  selectedFieldViews,
 }: CollectionImageContentProps) {
   const singleCollection = !imageOptions.useProfileName && collections.length === 1;
   const title = imageOptions.useProfileName ? profileName : templateName;
@@ -56,7 +69,10 @@ export function CollectionImageContent({
 
         {imageOptions.flatten ? (
           <div className="px-8 py-4">
-            <FlattenedCollectionGrid collections={collections} />
+            <FlattenedCollectionGrid
+              collections={collections}
+              selectedFieldViews={selectedFieldViews}
+            />
           </div>
         ) : (
           collections.map(collection => (
@@ -68,7 +84,11 @@ export function CollectionImageContent({
               )}
 
               <div className="py-4">
-                <CollectionGrid collection={collection} mode="export" />
+                <CollectionGrid
+                  collection={collection}
+                  mode="export"
+                  selectedFieldViews={selectedFieldViews}
+                />
               </div>
             </div>
           ))

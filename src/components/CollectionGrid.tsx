@@ -10,17 +10,19 @@ import {
 } from '@/utils/layoutUtils';
 import { ImageGrid } from './ImageGrid';
 import { type ItemCardMode } from './card/types';
+import { type RecordFieldView } from '@/domain/profile';
 
 type CollectionGridProps = {
   collection: TemplateCollection;
-  mode?: ItemCardMode;
   columns?: [number, number, number];
+  mode?: ItemCardMode;
+  selectedFieldViews?: readonly RecordFieldView[];
 };
 
 export const CollectionGrid = memo(function CollectionGrid({
   collection,
-  mode = 'normal',
   columns,
+  ...modeProps
 }: CollectionGridProps) {
   debugLog.render.log(`CollectionGrid: ${collection.id}`);
 
@@ -40,6 +42,5 @@ export const CollectionGrid = memo(function CollectionGrid({
       gaps: computeGaps(computedColumns),
     };
   }, [columns, collectionLayout, templateLayout]);
-
-  return <ImageGrid content={content} layout={computedLayout} mode={mode} />;
+  return <ImageGrid content={content} layout={computedLayout} {...modeProps} />;
 });

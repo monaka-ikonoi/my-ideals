@@ -87,7 +87,7 @@ export function ImageGenerateModal({
     layout: templateLayout,
     collectionsById,
   } = useTemplate();
-  const imageFieldViews = useMemo(
+  const availableFieldViews = useMemo(
     () =>
       recordMode === 'count' ? fieldViews.filter(view => view.id !== DEFAULT_FIELD_ID) : fieldViews,
     [recordMode, fieldViews]
@@ -119,14 +119,16 @@ export function ImageGenerateModal({
     return recordMode === 'count' ? countModeBadgeProps(BADGE_PROPS.defaults) : NO_BADGES;
   }, [savedBadges, recordMode]);
 
-  const badges = useMemo(() => {
-    if (!showBadges) return NO_BADGES;
-    return Object.fromEntries(
-      imageFieldViews
-        .filter(view => Object.hasOwn(customBadges, view.id))
-        .map(view => [view.id, customBadges[view.id]])
+  const { badges, selectedFieldViews } = useMemo(() => {
+    if (!showBadges) return { badges: NO_BADGES, selectedFieldViews: availableFieldViews };
+    const selectedFieldViews = availableFieldViews.filter(view =>
+      Object.hasOwn(customBadges, view.id)
     );
-  }, [showBadges, imageFieldViews, customBadges]);
+    return {
+      badges: Object.fromEntries(selectedFieldViews.map(view => [view.id, customBadges[view.id]])),
+      selectedFieldViews,
+    };
+  }, [showBadges, availableFieldViews, customBadges]);
   const badgeArrangement = savedOptions?.badgeArrangement ?? BADGE_PROPS.defaults.arrangement;
 
   const previewOptions = useMemo(
@@ -214,11 +216,11 @@ export function ImageGenerateModal({
         if (!candidate) candidate = { context, item };
 
         if (recordMode === 'standard') {
-          if (readFieldView(imageFieldViews[0], context, item)) return { context, item };
+          if (readFieldView(selectedFieldViews[0], context, item)) return { context, item };
           continue;
         }
 
-        const badgeCount = getVisibleBadges(imageFieldViews, badges, context, item).length;
+        const badgeCount = getVisibleBadges(selectedFieldViews, badges, context, item).length;
         if (badgeCount > maxBadgeCount) {
           candidate = { context, item };
           maxBadgeCount = badgeCount;
@@ -227,7 +229,7 @@ export function ImageGenerateModal({
     }
 
     return candidate;
-  }, [selectedCollections, collectionsById, statusMap, recordMode, imageFieldViews, badges]);
+  }, [selectedCollections, collectionsById, statusMap, recordMode, selectedFieldViews, badges]);
 
   const imageCardLayout = useMemo(
     () =>
@@ -444,9 +446,12 @@ export function ImageGenerateModal({
                               mode="export"
                               aspectRatio={imageCardLayout.aspectRatio}
                               fields={fields}
-                              fieldViews={imageFieldViews}
+                              fieldViews={selectedFieldViews}
                               recordMode={recordMode}
                               record={previewItem.context.records[previewItem.item.id]}
+                              isToggled={selectedFieldViews.some(view =>
+                                readFieldView(view, previewItem.context, previewItem.item)
+                              )}
                             />
                           </CollectionContext>
                         </ImageOptionsContext>
@@ -465,14 +470,14 @@ export function ImageGenerateModal({
                           {t('dialog.image-generate.options.badge-label')}
                         </p>
                         <BadgeOptionsEditor
-                          fieldViews={imageFieldViews}
+                          fieldViews={availableFieldViews}
                           badges={badges}
                           onChange={next => setProfileOptions(profileId, { badges: next })}
                         />
                       </div>
                     )}
 
-                    {showBadges && imageFieldViews.length > 1 && (
+                    {showBadges && availableFieldViews.length > 1 && (
                       <div>
                         <p className="mb-2 text-sm font-medium text-gray-700">
                           {t('dialog.image-generate.options.badge-arrangement-label')}
@@ -645,6 +650,7 @@ export function ImageGenerateModal({
           collections={selectedCollections}
           captureTime={captureTime}
           imageOptions={previewOptions}
+          selectedFieldViews={selectedFieldViews}
         />
       </OffscreenCaptureArea>
     </>

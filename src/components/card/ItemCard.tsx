@@ -12,7 +12,7 @@ import { useImageOptions } from '@/contexts/imageOptions';
 import { useTemplate } from '@/contexts/template';
 import { getActiveProfile } from '@/stores/profileSessionStore';
 import { debugLog } from '@/utils/debug';
-import { normalizeStatusBoolean, normalizeStatusNumber } from '@/utils/utils';
+import { normalizeStatusBoolean } from '@/utils/utils';
 import { readField } from '@/utils/recordUtils';
 import { ItemBadgeOverlay } from './ItemBadgeOverlay';
 import { ItemCaption } from './ItemCaption';
@@ -26,9 +26,10 @@ type ItemCardProps = {
   mode?: ItemCardMode;
   aspectRatio?: string;
   fields: RecordField[];
-  fieldViews: RecordFieldView[];
+  fieldViews: readonly RecordFieldView[];
   recordMode: RecordMode;
   record: ItemRecord;
+  isToggled: boolean;
 };
 
 export const ItemCard = memo(function ItemCard({
@@ -40,6 +41,7 @@ export const ItemCard = memo(function ItemCard({
   fieldViews,
   recordMode,
   record,
+  isToggled,
 }: ItemCardProps) {
   debugLog.render.log(`ItemCard: ${collectionId} ${item.id}`);
 
@@ -62,8 +64,6 @@ export const ItemCard = memo(function ItemCard({
     handleChange(captionField.id, !normalizeStatusBoolean(primaryValue));
   }, [captionField, handleChange, primaryValue]);
 
-  // normalizeStatusBoolean returns false on negative numbers, so use normalizeStatusNumber here
-  const isToggled = fields.some(field => normalizeStatusNumber(readField(record, field)) !== 0);
   const dimmed = mode === 'export' && !imageOptions.dimUntoggled ? false : !isToggled;
   const showBadges = mode === 'export' || mode === 'edit';
 

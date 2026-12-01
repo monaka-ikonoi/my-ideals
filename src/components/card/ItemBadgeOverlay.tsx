@@ -19,7 +19,7 @@ function groupBadgesByPosition(badges: VisibleBadge[]): [BadgePosition, VisibleB
 }
 
 type ItemBadgeOverlayProps = {
-  fieldViews: RecordFieldView[];
+  fieldViews: readonly RecordFieldView[];
   item: TemplateCollectionItem;
 };
 

@@ -103,7 +103,7 @@ export type BadgeMap = Record<string, BadgeProps>;
 export type VisibleBadge = { fieldView: RecordFieldView; value: RecordValue; config: BadgeProps };
 
 export function getVisibleBadges(
-  fieldViews: RecordFieldView[],
+  fieldViews: readonly RecordFieldView[],
   badges: BadgeMap,
   context: CollectionContextData,
   item: TemplateCollectionItem

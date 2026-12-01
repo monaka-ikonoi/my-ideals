@@ -1,10 +1,11 @@
 import { memo, useMemo } from 'react';
 import { useShallow } from 'zustand/shallow';
 import { type TemplateCollection, type TemplateCollectionItem } from '@/domain/template';
-import { EMPTY_COLLECTION_RECORDS } from '@/domain/profile';
+import { EMPTY_COLLECTION_RECORDS, getPrimaryField, type RecordFieldView } from '@/domain/profile';
 import { useActiveProfile } from '@/stores/profileSessionStore';
 import { debugLog } from '@/utils/debug';
 import { type ResolvedLayout } from '@/utils/layoutUtils';
+import { readField, readFieldView } from '@/utils/recordUtils';
 import {
   CollectionContext,
   buildCollectionContext,
@@ -36,12 +37,14 @@ type ImageGridProps = {
   content: readonly ImageGridContent[];
   layout: ResolvedLayout;
   mode?: ItemCardMode;
+  selectedFieldViews?: readonly RecordFieldView[];
 };
 
 export const ImageGrid = memo(function ImageGrid({
   content,
   layout,
   mode = 'normal',
+  selectedFieldViews,
 }: ImageGridProps) {
   debugLog.render.log(`ImageGrid: ${content.length} collections`);
 
@@ -52,6 +55,8 @@ export const ImageGrid = memo(function ImageGrid({
       recordMode: state.profile.mode,
     }))
   );
+  const activeFieldViews = selectedFieldViews ?? fieldViews;
+  const activeFields = mode === 'edit' ? [getPrimaryField(fields)] : fields;
 
   /* To make rotated item height = (column width) * (h/w), its width need to be height * (h/w).
   /* Column wideth is (100% - gap) / 2.
@@ -90,30 +95,39 @@ export const ImageGrid = memo(function ImageGrid({
     >
       {content.map(({ collection, items }) => (
         <CollectionScope key={collection.id} collection={collection}>
-          {({ records }) =>
-            items.map(item => (
-              <div
-                key={item.id}
-                className={item.rotated ? 'col-span-2 justify-self-center' : undefined}
-                style={
-                  item.rotated
-                    ? // Limit the computed width of rotated items to 100% to avoid overflow.
-                      { width: `min(calc((100% - var(--gap)) * ${rotatedWidthFactor}), 100%)` }
-                    : undefined
-                }
-              >
-                <ItemCard
-                  collectionId={collection.id}
-                  item={item}
-                  mode={mode}
-                  aspectRatio={layout.aspectRatio}
-                  fields={fields}
-                  fieldViews={fieldViews}
-                  recordMode={recordMode}
-                  record={records[item.id]}
-                />
-              </div>
-            ))
+          {context =>
+            items.map(item => {
+              const record = context.records[item.id];
+              const isToggled =
+                mode === 'export'
+                  ? activeFieldViews.some(view => readFieldView(view, context, item))
+                  : activeFields.some(field => readField(record, field));
+
+              return (
+                <div
+                  key={item.id}
+                  className={item.rotated ? 'col-span-2 justify-self-center' : undefined}
+                  style={
+                    item.rotated
+                      ? // Limit the computed width of rotated items to 100% to avoid overflow.
+                        { width: `min(calc((100% - var(--gap)) * ${rotatedWidthFactor}), 100%)` }
+                      : undefined
+                  }
+                >
+                  <ItemCard
+                    collectionId={collection.id}
+                    item={item}
+                    mode={mode}
+                    aspectRatio={layout.aspectRatio}
+                    fields={fields}
+                    fieldViews={activeFieldViews}
+                    recordMode={recordMode}
+                    record={record}
+                    isToggled={isToggled}
+                  />
+                </div>
+              );
+            })
           }
         </CollectionScope>
       ))}
