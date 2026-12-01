@@ -1,13 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/shallow';
-import {
-  RECORD_FIELDS_MAX,
-  RecordModes,
-  buildRecordFields,
-  getPrimaryField,
-  type RecordMode,
-} from '@/domain/profile';
+import { RECORD_FIELDS_MAX, RecordModes, getPrimaryField, type RecordMode } from '@/domain/profile';
 import {
   getActiveProfile,
   useActiveProfile,
@@ -15,7 +9,7 @@ import {
 } from '@/stores/profileSessionStore';
 import {
   buildRecordFieldDrafts,
-  buildFieldMigrations,
+  parseRecordFieldDrafts,
   validateRecordFieldDrafts,
   splitCountModeFields,
 } from './RecordFieldDrafts';
@@ -36,23 +30,24 @@ export function ProfileModeModal({ onClose }: ProfileModeModalProps) {
 
   const [mode, setMode] = useState<RecordMode>(currentMode);
   const [drafts, setDrafts] = useState(() => buildRecordFieldDrafts(fields));
-  const [splitCount, setSplitCount] = useState(false);
   const [sourceFieldId, setSourceFieldId] = useState(() => getPrimaryField(fields).id);
 
+  const wantedDraft = drafts.find(draft => draft.countSplitPart === 'wanted');
   const canSave =
     mode === 'custom'
       ? validateRecordFieldDrafts(drafts)
-      : fields.find(field => field.id === sourceFieldId) !== undefined;
+      : currentMode !== 'custom' || fields.some(field => field.id === sourceFieldId);
   const handleSave = () => {
     if (!canSave) return;
-    const fieldMigrations =
+    getActiveProfile().setMode(
       mode === 'custom'
-        ? buildFieldMigrations(drafts)
-        : buildRecordFields({ mode }).map(field => ({
-            field,
-            source: { fieldId: sourceFieldId },
-          }));
-    getActiveProfile().setMode(mode, fieldMigrations);
+        ? {
+            mode,
+            fields: parseRecordFieldDrafts(drafts),
+            ...(wantedDraft && { splitCount: { wantedFieldId: wantedDraft.id } }),
+          }
+        : { mode, ...(currentMode === 'custom' && { sourceFieldId }) }
+    );
     useProfileSessionStore.getState().setFilterExpression(null);
     onClose();
   };
@@ -89,10 +84,9 @@ export function ProfileModeModal({ onClose }: ProfileModeModalProps) {
               >
                 <input
                   type="checkbox"
-                  checked={splitCount}
-                  disabled={!splitCount && drafts.length >= RECORD_FIELDS_MAX}
+                  checked={!!wantedDraft}
+                  disabled={!wantedDraft && drafts.length >= RECORD_FIELDS_MAX}
                   onChange={event => {
-                    setSplitCount(event.target.checked);
                     setDrafts(current => splitCountModeFields(current, event.target.checked));
                   }}
                   className="mt-0.5 h-4 w-4 shrink-0 border-gray-300 accent-blue-600

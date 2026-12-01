@@ -7,7 +7,6 @@ import {
   buildRecordFieldViews,
   type Profile,
   type RecordField,
-  type RecordMode,
   type RecordValue,
   type RecordFieldView,
 } from '@/domain/profile';
@@ -16,7 +15,7 @@ import { getProfileStorage } from '@/storage/ProfileStorage';
 import { debugLog } from '@/utils/debug';
 import { writeField } from '@/utils/recordUtils';
 import { syncProfileWithTemplate } from '@/services/syncProfile';
-import { applyRecordMode, type FieldMigration } from '@/services/recordMigration';
+import { applyRecordMode, type RecordModeChange } from '@/services/recordMigration';
 import { useSettingsStore } from './settingsStore';
 
 export type LoadedProfile = {
@@ -38,7 +37,7 @@ export type ProfileState = LoadedProfile & {
   toggleMember: (member: string) => void;
   updateName: (name: string) => void;
   updateTemplateInfo: (url: string, templateId?: string) => void;
-  setMode: (mode: RecordMode, fieldMigrations?: FieldMigration[]) => void;
+  setMode: (change: RecordModeChange) => void;
 };
 
 export type ProfileStore = StoreApi<ProfileState>;
@@ -140,12 +139,13 @@ export function createProfileStore(loaded: LoadedProfile): ProfileStore {
           debouncedSave();
         },
 
-        setMode: (mode: RecordMode, fieldMigrations?: FieldMigration[]) => {
+        setMode: change => {
+          const { mode } = change;
           const { profile } = get();
           if (profile.mode !== mode || mode === 'custom') {
             debugLog.perf.time(`Apply record mode ${mode}`);
             const nextProfile = produce(profile, draft => {
-              applyRecordMode(draft, mode, fieldMigrations);
+              applyRecordMode(draft, change);
               touch(draft);
             });
             set({

@@ -173,7 +173,7 @@ function RecordFieldCard({
         </div>
       </div>
 
-      {draft.source && (
+      {draft.isInherited && (
         <p className="mt-2 text-xs text-gray-500">{t('dialog.record-fields.inherited-hint')}</p>
       )}
 
@@ -192,7 +192,7 @@ type RecordFieldsEditorProps = {
 export function RecordFieldsEditor({ drafts, onChange }: RecordFieldsEditorProps) {
   const { t } = useTranslation();
 
-  const hasSource = drafts.some(draft => draft.source);
+  const hasInheritedField = drafts.some(draft => draft.isInherited);
 
   const patchDraft = (key: string, patch: Partial<DraftField>) =>
     onChange(drafts.map(draft => (draft.key === key ? { ...draft, ...patch } : draft)));
@@ -230,8 +230,8 @@ export function RecordFieldsEditor({ drafts, onChange }: RecordFieldsEditorProps
             isIdDuplicate={drafts.some(other => other.key !== draft.key && other.id === draft.id)}
             isFirst={index === 0}
             isLast={index === drafts.length - 1}
-            canRemove={drafts.length > 1 && !draft.source}
-            canMakePrimary={!hasSource}
+            canRemove={drafts.length > 1 && !draft.isInherited}
+            canMakePrimary={!hasInheritedField}
             onChange={patch => patchDraft(draft.key, patch)}
             onMakePrimary={() => makePrimary(draft.key)}
             onMove={offset => moveDraft(index, offset)}

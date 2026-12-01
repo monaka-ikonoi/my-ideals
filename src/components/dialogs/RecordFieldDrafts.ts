@@ -5,7 +5,6 @@ import {
   type RecordField,
   type RecordValue,
 } from '@/domain/profile';
-import { type FieldMigration } from '@/services/recordMigration';
 import { normalizeStatusNumber } from '@/utils/utils';
 
 export const FieldTypes = ['boolean', 'number'] as const;
@@ -14,7 +13,8 @@ export type DraftField = {
   key: string; // used at runtime only
   isNew: boolean;
   /** Takes over the previous mode's records, so it cannot be removed. */
-  source?: FieldMigration['source'];
+  isInherited?: boolean;
+  countSplitPart?: 'owned' | 'wanted';
   id: string;
   name: string;
   type: (typeof FieldTypes)[number];
@@ -42,7 +42,7 @@ export const buildRecordFieldDrafts = (fields?: RecordField[]): DraftField[] => 
     return [
       {
         ...newRecordFieldDraftEntry(true),
-        source: { fieldId: rootField.id },
+        isInherited: true,
         type: rootField.type,
         savedType: rootField.type,
         default: rootField.default,
@@ -66,36 +66,32 @@ export const buildRecordFieldDrafts = (fields?: RecordField[]): DraftField[] => 
 
 export const splitCountModeFields = (drafts: DraftField[], enabled: boolean): DraftField[] => {
   if (!enabled) {
-    return drafts
-      .filter(draft => draft.source?.transform !== 'negative')
-      .map(draft =>
-        draft.source?.transform === 'positive'
-          ? { ...draft, source: { fieldId: draft.source.fieldId } }
-          : draft
-      );
+    return drafts.flatMap(({ countSplitPart, ...draft }) =>
+      countSplitPart === 'wanted' ? [] : [draft]
+    );
   }
 
-  const draft = drafts.find(draft => draft.source && draft.source.transform === undefined);
-  if (!draft || !draft.source) return drafts;
+  const primary = drafts.find(draft => draft.primary && draft.isInherited);
+  if (!primary || primary.countSplitPart) return drafts;
 
-  const positive: DraftField = {
-    ...draft,
-    source: { ...draft.source, transform: 'positive' },
+  const owned: DraftField = {
+    ...primary,
+    countSplitPart: 'owned',
     type: 'number',
     savedType: 'number',
-    default: normalizeStatusNumber(draft.default),
-    primary: true,
+    default: normalizeStatusNumber(primary.default),
   };
-  const negative: DraftField = {
+  const wanted: DraftField = {
     ...newRecordFieldDraftEntry(),
-    source: { ...draft.source, transform: 'negative' },
+    isInherited: true,
+    countSplitPart: 'wanted',
     id: 'wanted',
     type: 'number',
     savedType: 'number',
     default: 0,
   };
 
-  return drafts.flatMap(d => (d.key === draft.key ? [positive, negative] : [d]));
+  return drafts.flatMap(draft => (draft.key === primary.key ? [owned, wanted] : [draft]));
 };
 
 export const validateRecordFieldDrafts = (drafts: DraftField[]): boolean =>
@@ -105,10 +101,4 @@ export const parseRecordFieldDrafts = (drafts: DraftField[]): RecordField[] =>
   RecordFieldsSchema.parse(drafts).map(({ primary, ...field }) => ({
     ...field,
     ...(primary && { primary: true }),
-  }));
-
-export const buildFieldMigrations = (drafts: DraftField[]): FieldMigration[] =>
-  parseRecordFieldDrafts(drafts).map((field, index) => ({
-    field,
-    ...(drafts[index].source && { source: drafts[index].source }),
   }));
