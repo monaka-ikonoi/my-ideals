@@ -99,6 +99,10 @@ export const ItemCard = memo(function ItemCard({
       {mode !== 'export' && !captionField && (
         <RecordFieldList
           fields={fields}
+          computedFields={
+            recordMode === 'custom' ? fieldViews.filter(view => view.transform) : undefined
+          }
+          item={item}
           record={record}
           showLabel={recordMode === 'custom'}
           mode={mode}
