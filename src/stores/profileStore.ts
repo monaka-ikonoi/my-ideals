@@ -1,5 +1,6 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { immer } from 'zustand/middleware/immer';
+import { produce } from 'immer';
 import { debounce } from 'lodash-es';
 import {
   buildRecordFields,
@@ -140,20 +141,23 @@ export function createProfileStore(loaded: LoadedProfile): ProfileStore {
         },
 
         setMode: (mode: RecordMode, fieldMigrations?: FieldMigration[]) => {
-          const { id, mode: previousMode } = get().profile;
-          set(state => {
-            if (state.profile.mode === mode && mode !== 'custom') return;
-
+          const { profile } = get();
+          if (profile.mode !== mode || mode === 'custom') {
             debugLog.perf.time(`Apply record mode ${mode}`);
-            applyRecordMode(state.profile, mode, fieldMigrations);
-            state.fields = buildRecordFields(state.profile);
-            state.fieldViews = buildRecordFieldViews(state.profile);
-            touch(state.profile);
+            const nextProfile = produce(profile, draft => {
+              applyRecordMode(draft, mode, fieldMigrations);
+              touch(draft);
+            });
+            set({
+              profile: nextProfile,
+              fields: buildRecordFields(nextProfile),
+              fieldViews: buildRecordFieldViews(nextProfile),
+            });
             debugLog.perf.timeEnd(`Apply record mode ${mode}`);
-            debugLog.store.log(`Profile ${state.profile.id} record mode set to ${mode}`);
-          });
-          if (previousMode !== mode) {
-            useSettingsStore.getState().clearProfileOptions(id);
+            debugLog.store.log(`Profile ${profile.id} record mode set to ${mode}`);
+          }
+          if (profile.mode !== mode) {
+            useSettingsStore.getState().clearProfileOptions(profile.id);
           }
           debouncedSave();
         },
