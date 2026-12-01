@@ -71,11 +71,10 @@ export function ImageGenerateModal({
 }: ImageGenerateModalProps) {
   const { t, i18n } = useTranslation();
 
-  const { profileId, profileName, fields, fieldViews, recordMode, statusMap } = useActiveProfile(
+  const { profileId, profileName, fieldViews, recordMode, statusMap } = useActiveProfile(
     useShallow(state => ({
       profileId: state.profile.id,
       profileName: state.profile.name,
-      fields: state.fields,
       fieldViews: state.fieldViews,
       recordMode: state.profile.mode,
       statusMap: state.profile.collections,
@@ -445,9 +444,6 @@ export function ImageGenerateModal({
                               item={previewItem.item}
                               mode="export"
                               aspectRatio={imageCardLayout.aspectRatio}
-                              fields={fields}
-                              fieldViews={selectedFieldViews}
-                              recordMode={recordMode}
                               record={previewItem.context.records[previewItem.item.id]}
                               isToggled={selectedFieldViews.some(view =>
                                 readFieldView(view, previewItem.context, previewItem.item)

@@ -1,7 +1,7 @@
-import type { RecordFieldView } from '@/domain/profile';
 import type { TemplateCollectionItem } from '@/domain/template';
 import { useCollectionContext } from '@/contexts/collection';
 import { useImageOptions } from '@/contexts/imageOptions';
+import { useActiveProfile } from '@/stores/profileSessionStore';
 import { getVisibleBadges, type BadgePosition, type VisibleBadge } from './BadgeProps';
 import { ItemBadge } from './ItemBadge';
 import { ItemBadgeGroup } from './ItemBadgeGroup';
@@ -19,11 +19,11 @@ function groupBadgesByPosition(badges: VisibleBadge[]): [BadgePosition, VisibleB
 }
 
 type ItemBadgeOverlayProps = {
-  fieldViews: readonly RecordFieldView[];
   item: TemplateCollectionItem;
 };
 
-export function ItemBadgeOverlay({ fieldViews, item }: ItemBadgeOverlayProps) {
+export function ItemBadgeOverlay({ item }: ItemBadgeOverlayProps) {
+  const fieldViews = useActiveProfile(state => state.fieldViews);
   const context = useCollectionContext();
   const { badges, badgeArrangement } = useImageOptions();
 

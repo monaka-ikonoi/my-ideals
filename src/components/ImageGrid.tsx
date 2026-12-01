@@ -48,14 +48,13 @@ export const ImageGrid = memo(function ImageGrid({
 }: ImageGridProps) {
   debugLog.render.log(`ImageGrid: ${content.length} collections`);
 
-  const { fields, fieldViews, recordMode } = useActiveProfile(
-    useShallow(state => ({
-      fields: state.fields,
-      fieldViews: state.fieldViews,
-      recordMode: state.profile.mode,
-    }))
+  const { fields = [], activeFieldViews = [] } = useActiveProfile(
+    useShallow(state =>
+      mode === 'export'
+        ? { activeFieldViews: selectedFieldViews ?? state.fieldViews }
+        : { fields: state.fields }
+    )
   );
-  const activeFieldViews = selectedFieldViews ?? fieldViews;
   const activeFields = mode === 'edit' ? [getPrimaryField(fields)] : fields;
 
   /* To make rotated item height = (column width) * (h/w), its width need to be height * (h/w).
@@ -119,9 +118,6 @@ export const ImageGrid = memo(function ImageGrid({
                     item={item}
                     mode={mode}
                     aspectRatio={layout.aspectRatio}
-                    fields={fields}
-                    fieldViews={activeFieldViews}
-                    recordMode={recordMode}
                     record={record}
                     isToggled={isToggled}
                   />

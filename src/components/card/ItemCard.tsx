@@ -1,16 +1,10 @@
 import { memo, useCallback } from 'react';
+import { useShallow } from 'zustand/shallow';
 import { type TemplateCollectionItem } from '@/domain/template';
-import {
-  getPrimaryField,
-  type ItemRecord,
-  type RecordField,
-  type RecordMode,
-  type RecordValue,
-  type RecordFieldView,
-} from '@/domain/profile';
+import { getPrimaryField, type ItemRecord, type RecordValue } from '@/domain/profile';
 import { useImageOptions } from '@/contexts/imageOptions';
 import { useTemplate } from '@/contexts/template';
-import { getActiveProfile } from '@/stores/profileSessionStore';
+import { useActiveProfile } from '@/stores/profileSessionStore';
 import { debugLog } from '@/utils/debug';
 import { normalizeStatusBoolean } from '@/utils/utils';
 import { readField } from '@/utils/recordUtils';
@@ -25,9 +19,6 @@ type ItemCardProps = {
   item: TemplateCollectionItem;
   mode?: ItemCardMode;
   aspectRatio?: string;
-  fields: RecordField[];
-  fieldViews: readonly RecordFieldView[];
-  recordMode: RecordMode;
   record: ItemRecord;
   isToggled: boolean;
 };
@@ -37,9 +28,6 @@ export const ItemCard = memo(function ItemCard({
   item,
   mode = 'normal',
   aspectRatio = '7/10',
-  fields,
-  fieldViews,
-  recordMode,
   record,
   isToggled,
 }: ItemCardProps) {
@@ -47,6 +35,13 @@ export const ItemCard = memo(function ItemCard({
 
   const imageOptions = useImageOptions();
   const { imageBaseUrl, formatImageUrl } = useTemplate();
+  const { fields, recordMode, setFieldValue } = useActiveProfile(
+    useShallow(state => ({
+      fields: state.fields,
+      recordMode: state.profile.mode,
+      setFieldValue: state.setFieldValue,
+    }))
+  );
 
   const primaryField = getPrimaryField(fields);
   const primaryValue = readField(record, primaryField);
@@ -54,9 +49,8 @@ export const ItemCard = memo(function ItemCard({
   const canToggle = captionField && mode !== 'export';
 
   const handleChange = useCallback(
-    (fieldId: string, value: RecordValue) =>
-      getActiveProfile().setFieldValue(collectionId, item.id, fieldId, value),
-    [collectionId, item.id]
+    (fieldId: string, value: RecordValue) => setFieldValue(collectionId, item.id, fieldId, value),
+    [setFieldValue, collectionId, item.id]
   );
 
   const handleCaptionToggle = useCallback(() => {
@@ -81,7 +75,7 @@ export const ItemCard = memo(function ItemCard({
         dimmed={dimmed}
         eager={mode === 'export'}
       >
-        {showBadges && <ItemBadgeOverlay fieldViews={fieldViews} item={item} />}
+        {showBadges && <ItemBadgeOverlay item={item} />}
 
         <ItemCaption name={item.name} mode={mode}>
           {captionField && (
@@ -97,17 +91,7 @@ export const ItemCard = memo(function ItemCard({
       </ItemImage>
 
       {mode !== 'export' && !captionField && (
-        <RecordFieldList
-          fields={fields}
-          computedFields={
-            recordMode === 'custom' ? fieldViews.filter(view => view.transform) : undefined
-          }
-          item={item}
-          record={record}
-          showLabel={recordMode === 'custom'}
-          mode={mode}
-          onChange={handleChange}
-        />
+        <RecordFieldList item={item} record={record} mode={mode} onChange={handleChange} />
       )}
     </div>
   );

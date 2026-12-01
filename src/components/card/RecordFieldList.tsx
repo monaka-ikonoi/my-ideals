@@ -1,11 +1,8 @@
-import {
-  type ItemRecord,
-  type RecordField,
-  type RecordFieldView,
-  type RecordValue,
-} from '@/domain/profile';
+import { useShallow } from 'zustand/shallow';
+import type { ItemRecord, RecordFieldView, RecordValue } from '@/domain/profile';
 import type { TemplateCollectionItem } from '@/domain/template';
 import { useCollectionContext } from '@/contexts/collection';
+import { useActiveProfile } from '@/stores/profileSessionStore';
 import { readField, readFieldView } from '@/utils/recordUtils';
 import { type ItemCardMode } from './types';
 import { ItemCounter } from './ItemCounter';
@@ -108,25 +105,24 @@ function ComputedFieldRows({ views, item, showLabel, mode }: ComputedFieldRowsPr
 }
 
 type RecordFieldListProps = {
-  fields: RecordField[];
-  computedFields?: RecordFieldView[];
   item: TemplateCollectionItem;
   record: ItemRecord | undefined;
-  showLabel: boolean;
   mode: ItemCardMode;
   onChange: (fieldId: string, value: RecordValue) => void;
 };
 
-export function RecordFieldList({
-  fields,
-  computedFields,
-  item,
-  record,
-  showLabel,
-  mode,
-  onChange,
-}: RecordFieldListProps) {
+export function RecordFieldList({ item, record, mode, onChange }: RecordFieldListProps) {
+  const { fields, fieldViews, recordMode } = useActiveProfile(
+    useShallow(state => ({
+      fields: state.fields,
+      fieldViews: state.fieldViews,
+      recordMode: state.profile.mode,
+    }))
+  );
+  const showLabel = recordMode === 'custom';
   const visibleFields = mode === 'edit' ? fields.filter(field => field.primary) : fields;
+  const computedFields =
+    recordMode === 'custom' && mode !== 'edit' ? fieldViews.filter(view => view.transform) : [];
 
   return (
     <div className="flex flex-col gap-px">
@@ -140,7 +136,7 @@ export function RecordFieldList({
           onChange={value => onChange(field.id, value)}
         />
       ))}
-      {mode !== 'edit' && computedFields && (
+      {computedFields.length > 0 && (
         <ComputedFieldRows views={computedFields} item={item} showLabel={showLabel} mode={mode} />
       )}
     </div>
