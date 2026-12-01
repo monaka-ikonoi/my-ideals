@@ -1,18 +1,16 @@
 import { memo, useMemo } from 'react';
-import { useShallow } from 'zustand/shallow';
 import { type TemplateCollection, type TemplateCollectionItem } from '@/domain/template';
-import { EMPTY_COLLECTION_RECORDS, getPrimaryField, type RecordFieldView } from '@/domain/profile';
+import { EMPTY_COLLECTION_RECORDS, type RecordFieldView } from '@/domain/profile';
 import { useActiveProfile } from '@/stores/profileSessionStore';
 import { debugLog } from '@/utils/debug';
 import { type ResolvedLayout } from '@/utils/layoutUtils';
-import { readField, readFieldView } from '@/utils/recordUtils';
+import { readFieldView } from '@/utils/recordUtils';
 import {
   CollectionContext,
   buildCollectionContext,
   type CollectionContextData,
 } from '@/contexts/collection';
 import { ItemCard } from './card/ItemCard';
-import { type ItemCardMode } from './card/types';
 
 type CollectionScopeProps = {
   collection: Readonly<TemplateCollection>;
@@ -33,29 +31,24 @@ export type ImageGridContent = {
   items: readonly TemplateCollectionItem[];
 };
 
+export type GridModeProps =
+  | {
+      mode: 'export';
+      selectedFieldViews: readonly RecordFieldView[];
+    }
+  | {
+      mode?: 'normal' | 'edit';
+      selectedFieldViews?: never;
+    };
+
 type ImageGridProps = {
   content: readonly ImageGridContent[];
   layout: ResolvedLayout;
-  mode?: ItemCardMode;
-  selectedFieldViews?: readonly RecordFieldView[];
-};
+} & GridModeProps;
 
-export const ImageGrid = memo(function ImageGrid({
-  content,
-  layout,
-  mode = 'normal',
-  selectedFieldViews,
-}: ImageGridProps) {
+export const ImageGrid = memo(function ImageGrid(props: ImageGridProps) {
+  const { content, layout, mode = 'normal' } = props;
   debugLog.render.log(`ImageGrid: ${content.length} collections`);
-
-  const { fields = [], activeFieldViews = [] } = useActiveProfile(
-    useShallow(state =>
-      mode === 'export'
-        ? { activeFieldViews: selectedFieldViews ?? state.fieldViews }
-        : { fields: state.fields }
-    )
-  );
-  const activeFields = mode === 'edit' ? [getPrimaryField(fields)] : fields;
 
   /* To make rotated item height = (column width) * (h/w), its width need to be height * (h/w).
   /* Column wideth is (100% - gap) / 2.
@@ -97,10 +90,15 @@ export const ImageGrid = memo(function ImageGrid({
           {context =>
             items.map(item => {
               const record = context.records[item.id];
-              const isToggled =
-                mode === 'export'
-                  ? activeFieldViews.some(view => readFieldView(view, context, item))
-                  : activeFields.some(field => readField(record, field));
+              const cardModeProps =
+                props.mode === 'export'
+                  ? {
+                      mode: props.mode,
+                      isToggled: props.selectedFieldViews.some(view =>
+                        Boolean(readFieldView(view, context, item))
+                      ),
+                    }
+                  : { mode: props.mode };
 
               return (
                 <div
@@ -116,10 +114,9 @@ export const ImageGrid = memo(function ImageGrid({
                   <ItemCard
                     collectionId={collection.id}
                     item={item}
-                    mode={mode}
                     aspectRatio={layout.aspectRatio}
                     record={record}
-                    isToggled={isToggled}
+                    {...cardModeProps}
                   />
                 </div>
               );

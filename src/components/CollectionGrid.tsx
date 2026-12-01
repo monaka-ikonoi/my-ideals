@@ -8,16 +8,12 @@ import {
   resolveColumns,
   type ResolvedLayout,
 } from '@/utils/layoutUtils';
-import { ImageGrid } from './ImageGrid';
-import { type ItemCardMode } from './card/types';
-import { type RecordFieldView } from '@/domain/profile';
+import { ImageGrid, type GridModeProps } from './ImageGrid';
 
 type CollectionGridProps = {
   collection: TemplateCollection;
   columns?: [number, number, number];
-  mode?: ItemCardMode;
-  selectedFieldViews?: readonly RecordFieldView[];
-};
+} & GridModeProps;
 
 export const CollectionGrid = memo(function CollectionGrid({
   collection,

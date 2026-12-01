@@ -16,7 +16,7 @@ type CollectionImageContentProps = {
   collections: TemplateCollection[];
   captureTime: string;
   imageOptions: ImageRenderOptions;
-  selectedFieldViews: RecordFieldView[];
+  selectedFieldViews: readonly RecordFieldView[];
 };
 
 function FlattenedCollectionGrid({

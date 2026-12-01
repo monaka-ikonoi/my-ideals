@@ -12,25 +12,28 @@ import { ItemBadgeOverlay } from './ItemBadgeOverlay';
 import { ItemCaption } from './ItemCaption';
 import { ItemImage } from './ItemImage';
 import { RecordFieldList } from './RecordFieldList';
-import { type ItemCardMode } from './types';
 
-type ItemCardProps = {
+type ItemCardBaseProps = {
   collectionId: string;
   item: TemplateCollectionItem;
-  mode?: ItemCardMode;
   aspectRatio?: string;
   record: ItemRecord;
-  isToggled: boolean;
 };
 
-export const ItemCard = memo(function ItemCard({
-  collectionId,
-  item,
-  mode = 'normal',
-  aspectRatio = '7/10',
-  record,
-  isToggled,
-}: ItemCardProps) {
+type ItemCardProps = ItemCardBaseProps &
+  (
+    | {
+        mode: 'export';
+        isToggled: boolean;
+      }
+    | {
+        mode?: 'normal' | 'edit';
+        isToggled?: never;
+      }
+  );
+
+export const ItemCard = memo(function ItemCard(props: ItemCardProps) {
+  const { collectionId, item, mode = 'normal', aspectRatio = '7/10', record } = props;
   debugLog.render.log(`ItemCard: ${collectionId} ${item.id}`);
 
   const imageOptions = useImageOptions();
@@ -58,6 +61,12 @@ export const ItemCard = memo(function ItemCard({
     handleChange(captionField.id, !normalizeStatusBoolean(primaryValue));
   }, [captionField, handleChange, primaryValue]);
 
+  const isToggled =
+    props.mode === 'export'
+      ? props.isToggled
+      : mode === 'edit'
+        ? Boolean(primaryValue)
+        : fields.some(field => Boolean(readField(record, field)));
   const dimmed = mode === 'export' && !imageOptions.dimUntoggled ? false : !isToggled;
   const showBadges = mode === 'export' || mode === 'edit';
 

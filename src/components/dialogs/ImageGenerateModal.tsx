@@ -446,7 +446,7 @@ export function ImageGenerateModal({
                               aspectRatio={imageCardLayout.aspectRatio}
                               record={previewItem.context.records[previewItem.item.id]}
                               isToggled={selectedFieldViews.some(view =>
-                                readFieldView(view, previewItem.context, previewItem.item)
+                                Boolean(readFieldView(view, previewItem.context, previewItem.item))
                               )}
                             />
                           </CollectionContext>
