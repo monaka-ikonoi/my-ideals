@@ -7,11 +7,11 @@ import {
   type RecordValue,
 } from './record';
 import { countModeFieldViews } from '@/misc/CountMode';
-
-export const TransformOperations = [] as const;
+import { buildTransform } from '@/services/recordTransform';
 
 export type TransformDefinition = {
-  operation: (typeof TransformOperations)[number];
+  operation: 'compRemainder';
+  keepComps?: number;
 };
 
 export type ComputedField = {
@@ -39,7 +39,9 @@ export type RecordFieldView = {
   ) => RecordValue;
 };
 
-export const buildRecordFieldViews = (source: RecordModeSource): RecordFieldView[] => {
+export const buildRecordFieldViews = (
+  source: RecordModeSource & { computedFields?: ComputedField[] }
+): RecordFieldView[] => {
   const fields = buildRecordFields(source);
   const identityViews: RecordFieldView[] = fields.map(field => ({
     id: field.id,
@@ -48,6 +50,20 @@ export const buildRecordFieldViews = (source: RecordModeSource): RecordFieldView
   }));
 
   if (source.mode === 'count') return [...identityViews, ...countModeFieldViews(fields[0])];
+
+  if (source.mode === 'custom' && source.computedFields) {
+    const computedViews = source.computedFields.reduce<RecordFieldView[]>(
+      (result, computedField) => {
+        const sourceField = fields.find(field => field.id === computedField.source);
+        if (!sourceField) return result;
+        const transform = buildTransform(sourceField, computedField.transform);
+        if (transform) result.push({ ...computedField, source: sourceField, transform });
+        return result;
+      },
+      []
+    );
+    return [...identityViews, ...computedViews];
+  }
 
   return identityViews;
 };

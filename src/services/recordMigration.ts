@@ -8,6 +8,7 @@ import {
 } from '@/domain/profile';
 import { createDefaultRecord, readField, writeField } from '../utils/recordUtils';
 import { normalizeStatusBoolean, normalizeStatusNumber } from '../utils/utils';
+import { transformTypeCompatible } from './recordTransform';
 
 export type FieldMigration = {
   field: RecordField;
@@ -62,10 +63,15 @@ export function applyRecordMode(
     profile.customFields = nextCustomFields;
     if (profile.computedFields?.length) {
       // Computed fields stay bound to their source IDs across record migrations.
-      const fieldIds = new Set(nextCustomFields.map(field => field.id));
-      profile.computedFields = profile.computedFields.filter(
-        field => fieldIds.has(field.source) && !fieldIds.has(field.id)
-      );
+      const fieldTypes = new Map(nextCustomFields.map(field => [field.id, field.type]));
+      profile.computedFields = profile.computedFields.filter(field => {
+        const sourceType = fieldTypes.get(field.source);
+        return (
+          sourceType &&
+          transformTypeCompatible(field.transform.operation, sourceType) &&
+          !fieldTypes.has(field.id)
+        );
+      });
     }
     if (profile.computedFields?.length === 0) {
       delete profile.computedFields;

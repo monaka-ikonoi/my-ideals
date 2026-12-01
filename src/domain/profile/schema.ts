@@ -10,7 +10,7 @@ import {
   buildRecordFields,
   getRootField,
 } from './record';
-import { TransformOperations } from './recordView';
+import { transformTypeCompatible } from '@/services/recordTransform';
 
 export const CURRENT_PROFILE_VERSION = 2;
 
@@ -60,7 +60,12 @@ export const ComputedFieldSchema = z.object({
   id: RecordFieldIdSchema,
   name: RecordFieldNameSchema,
   source: RecordFieldIdSchema,
-  transform: z.object({ operation: z.enum(TransformOperations) }),
+  transform: z.discriminatedUnion('operation', [
+    z.object({
+      operation: z.literal('compRemainder'),
+      keepComps: z.int().nonnegative().optional(),
+    }),
+  ]),
 });
 
 export const ComputedFieldsSchema = z
@@ -127,10 +132,17 @@ export const ProfileSchema = z
             path: ['computedFields', index, 'id'],
           });
         }
-        if (!fieldTypes.has(field.source)) {
+        const sourceType = fieldTypes.get(field.source);
+        if (!sourceType) {
           ctx.addIssue({
             code: 'custom',
             message: `Unrecognized source field id: ${field.source}`,
+            path: ['computedFields', index, 'source'],
+          });
+        } else if (!transformTypeCompatible(field.transform.operation, sourceType)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `Operation ${field.transform.operation} does not support ${sourceType} fields`,
             path: ['computedFields', index, 'source'],
           });
         }
