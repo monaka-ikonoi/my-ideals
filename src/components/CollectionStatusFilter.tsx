@@ -5,6 +5,7 @@ import { countFilterConditions, type FilterExpression } from '@/services/filter'
 import { DEFAULT_FIELD_ID } from '@/domain/profile';
 import { useActiveProfile, useProfileSessionStore } from '@/stores/profileSessionStore';
 import { useDialogStore } from '@/stores/dialogStore';
+import { useProfileFields } from '@/contexts/profileFields';
 
 const FilterStatuses = ['all', 'owned', 'unowned', 'wanted', 'custom'] as const;
 type FilterStatus = (typeof FilterStatuses)[number];
@@ -12,7 +13,7 @@ type FilterStatus = (typeof FilterStatuses)[number];
 export function CustomFilterButton() {
   const { t } = useTranslation();
 
-  const fieldViews = useActiveProfile(state => state.fieldViews);
+  const fieldViews = useProfileFields().fieldViews;
   const activeCount = useProfileSessionStore(state =>
     countFilterConditions(fieldViews, state.filter)
   );

@@ -2,14 +2,7 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 import { immer } from 'zustand/middleware/immer';
 import { produce } from 'immer';
 import { debounce } from 'lodash-es';
-import {
-  buildRecordFields,
-  buildRecordFieldViews,
-  type Profile,
-  type RecordField,
-  type RecordValue,
-  type RecordFieldView,
-} from '@/domain/profile';
+import type { Profile, RecordField, RecordValue } from '@/domain/profile';
 import { type Template } from '@/domain/template';
 import { getProfileStorage } from '@/storage/ProfileStorage';
 import { debugLog } from '@/utils/debug';
@@ -24,14 +17,12 @@ export type LoadedProfile = {
 };
 
 export type ProfileState = LoadedProfile & {
-  fields: RecordField[];
-  fieldViews: RecordFieldView[];
   flush: () => Promise<void>;
   syncWithTemplate: (cleanup: boolean) => Promise<void>;
   setFieldValue: (
     collectionId: string,
     itemId: string,
-    fieldId: string,
+    field: RecordField,
     value: RecordValue
   ) => void;
   toggleMember: (member: string) => void;
@@ -58,8 +49,6 @@ export function createProfileStore(loaded: LoadedProfile): ProfileStore {
       return {
         profile: loaded.profile,
         template: loaded.template,
-        fields: buildRecordFields(loaded.profile),
-        fieldViews: buildRecordFieldViews(loaded.profile),
 
         flush: async () => {
           await Promise.resolve(debouncedSave.flush());
@@ -78,18 +67,11 @@ export function createProfileStore(loaded: LoadedProfile): ProfileStore {
           });
         },
 
-        setFieldValue: (
-          collectionId: string,
-          itemId: string,
-          fieldId: string,
-          value: RecordValue
-        ) => {
-          set(state => {
-            const field = state.fields.find(f => f.id === fieldId);
-            if (!field) return;
-            if (field.type === 'boolean' && typeof value !== 'boolean') return;
-            if (field.type === 'number' && !Number.isInteger(value)) return;
+        setFieldValue: (collectionId, itemId, field, value) => {
+          if (typeof value !== field.type) return;
+          if (typeof value === 'number' && !Number.isInteger(value)) return;
 
+          set(state => {
             if (!state.profile.collections[collectionId]) {
               state.profile.collections[collectionId] = {};
             }
@@ -148,11 +130,7 @@ export function createProfileStore(loaded: LoadedProfile): ProfileStore {
               applyRecordMode(draft, change);
               touch(draft);
             });
-            set({
-              profile: nextProfile,
-              fields: buildRecordFields(nextProfile),
-              fieldViews: buildRecordFieldViews(nextProfile),
-            });
+            set({ profile: nextProfile });
             debugLog.perf.timeEnd(`Apply record mode ${mode}`);
             debugLog.store.log(`Profile ${profile.id} record mode set to ${mode}`);
           }

@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useShallow } from 'zustand/shallow';
 import { RECORD_FIELDS_MAX, RecordModes, getPrimaryField, type RecordMode } from '@/domain/profile';
 import {
   getActiveProfile,
   useActiveProfile,
   useProfileSessionStore,
 } from '@/stores/profileSessionStore';
+import { useProfileFields } from '@/contexts/profileFields';
 import {
   buildRecordFieldDrafts,
   parseRecordFieldDrafts,
@@ -24,9 +24,8 @@ type ProfileModeModalProps = {
 export function ProfileModeModal({ onClose }: ProfileModeModalProps) {
   const { t } = useTranslation();
 
-  const { currentMode, fields } = useActiveProfile(
-    useShallow(state => ({ currentMode: state.profile.mode, fields: state.fields }))
-  );
+  const currentMode = useActiveProfile(state => state.profile.mode);
+  const fields = useProfileFields().fields;
 
   const [mode, setMode] = useState<RecordMode>(currentMode);
   const [drafts, setDrafts] = useState(() => buildRecordFieldDrafts(fields));

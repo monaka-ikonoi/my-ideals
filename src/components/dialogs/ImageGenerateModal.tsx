@@ -9,6 +9,7 @@ import {
   type CollectionContextData,
 } from '@/contexts/collection';
 import { ImageOptionsContext } from '@/contexts/imageOptions';
+import { useProfileFields } from '@/contexts/profileFields';
 import { useTemplate } from '@/contexts/template';
 import { useActiveProfile } from '@/stores/profileSessionStore';
 import { useSettingsStore, type ProfileOptions } from '@/stores/settingsStore';
@@ -71,12 +72,11 @@ export function ImageGenerateModal({
 }: ImageGenerateModalProps) {
   const { t, i18n } = useTranslation();
 
-  const { profileId, profileName, fieldViews, recordMode, statusMap } = useActiveProfile(
+  const { mode: recordMode, fieldViews } = useProfileFields();
+  const { profileId, profileName, statusMap } = useActiveProfile(
     useShallow(state => ({
       profileId: state.profile.id,
       profileName: state.profile.name,
-      fieldViews: state.fieldViews,
-      recordMode: state.profile.mode,
       statusMap: state.profile.collections,
     }))
   );

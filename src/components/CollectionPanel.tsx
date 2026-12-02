@@ -2,12 +2,12 @@ import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type TemplateCollection } from '@/domain/template';
 import { debugLog } from '@/utils/debug';
-import { useActiveProfile } from '@/stores/profileSessionStore';
 import { useCollectionStats } from '@/hooks/useStats';
 import { getPrimaryField, isNumberField } from '@/domain/profile';
 import { CollectionGrid } from './CollectionGrid';
 import { PencilSquareIcon, PhotoIcon } from '@heroicons/react/24/outline';
 import { useDialogStore } from '@/stores/dialogStore';
+import { useProfileFields } from '@/contexts/profileFields';
 
 type CollectionPanelProps = {
   collection: TemplateCollection;
@@ -24,7 +24,7 @@ export const CollectionPanel = memo(function CollectionPanel({
 
   const stats = useCollectionStats(collection, baseCollection);
 
-  const primaryIsNumber = useActiveProfile(state => isNumberField(getPrimaryField(state.fields)));
+  const primaryIsNumber = isNumberField(getPrimaryField(useProfileFields().fields));
 
   return (
     <div className="rounded-lg border border-gray-200 bg-white shadow-sm">

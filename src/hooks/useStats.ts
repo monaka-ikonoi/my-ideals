@@ -3,6 +3,7 @@ import { useShallow } from 'zustand/shallow';
 import { type TemplateCollection } from '@/domain/template';
 import { getPrimaryField, EMPTY_COLLECTION_RECORDS } from '@/domain/profile';
 import { useActiveProfile } from '@/stores/profileSessionStore';
+import { useProfileFields } from '@/contexts/profileFields';
 import { debugLog } from '@/utils/debug';
 import { calculateAggregatedCollectionStats, calculateCollectionStats } from '@/services/stats';
 
@@ -13,7 +14,7 @@ export function useCollectionStats(
   const statusMap = useActiveProfile(
     useShallow(state => state.profile.collections[baseCollection.id] ?? EMPTY_COLLECTION_RECORDS)
   );
-  const primaryField = useActiveProfile(state => getPrimaryField(state.fields));
+  const primaryField = getPrimaryField(useProfileFields().fields);
 
   return useMemo(() => {
     debugLog.perf.time(`calculateCollectionStats: ${baseCollection.id}`);
@@ -33,7 +34,7 @@ export function useAggregatedCollectionStats(
   baseCollectionMap?: Record<string, TemplateCollection>
 ) {
   const statusMaps = useActiveProfile(state => state.profile.collections);
-  const primaryField = useActiveProfile(state => getPrimaryField(state.fields));
+  const primaryField = getPrimaryField(useProfileFields().fields);
   // Defer the statusMaps so rapid toggles don't block the main thread on large templates
   const deferredStatusMaps = useDeferredValue(statusMaps);
   const deferredCollections = useDeferredValue(visibleCollectionss);

@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import type { TemplateCollection } from '@/domain/template';
-import { useActiveProfile } from '@/stores/profileSessionStore';
 import { useTemplate } from '@/contexts/template';
 import { getPrimaryField, isNumberField } from '@/domain/profile';
 import { useAggregatedCollectionStats } from '@/hooks/useStats';
+import { useProfileFields } from '@/contexts/profileFields';
 
 type ProfileStatsProps = {
   visibleCollections: TemplateCollection[];
@@ -17,7 +17,7 @@ export function ProfileStats({ visibleCollections, baseCollectionMap }: ProfileS
   const globalStats = useAggregatedCollectionStats(allCollections);
   const currentStats = useAggregatedCollectionStats(visibleCollections, baseCollectionMap);
 
-  const primaryIsNumber = useActiveProfile(state => isNumberField(getPrimaryField(state.fields)));
+  const primaryIsNumber = isNumberField(getPrimaryField(useProfileFields().fields));
 
   const renderStatRow = (label: string, stats: typeof currentStats, isTotal?: boolean) => (
     <div

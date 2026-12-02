@@ -1,10 +1,15 @@
 import { memo, useCallback } from 'react';
-import { useShallow } from 'zustand/shallow';
 import { type TemplateCollectionItem } from '@/domain/template';
-import { getPrimaryField, type ItemRecord, type RecordValue } from '@/domain/profile';
+import {
+  getPrimaryField,
+  type ItemRecord,
+  type RecordField,
+  type RecordValue,
+} from '@/domain/profile';
 import { useImageOptions } from '@/contexts/imageOptions';
 import { useTemplate } from '@/contexts/template';
-import { useActiveProfile } from '@/stores/profileSessionStore';
+import { useProfileFields } from '@/contexts/profileFields';
+import { getActiveProfile } from '@/stores/profileSessionStore';
 import { debugLog } from '@/utils/debug';
 import { normalizeStatusBoolean } from '@/utils/utils';
 import { readField } from '@/utils/recordUtils';
@@ -38,13 +43,7 @@ export const ItemCard = memo(function ItemCard(props: ItemCardProps) {
 
   const imageOptions = useImageOptions();
   const { imageBaseUrl, formatImageUrl } = useTemplate();
-  const { fields, recordMode, setFieldValue } = useActiveProfile(
-    useShallow(state => ({
-      fields: state.fields,
-      recordMode: state.profile.mode,
-      setFieldValue: state.setFieldValue,
-    }))
-  );
+  const { mode: recordMode, fields } = useProfileFields();
 
   const primaryField = getPrimaryField(fields);
   const primaryValue = readField(record, primaryField);
@@ -52,13 +51,14 @@ export const ItemCard = memo(function ItemCard(props: ItemCardProps) {
   const canToggle = captionField && mode !== 'export';
 
   const handleChange = useCallback(
-    (fieldId: string, value: RecordValue) => setFieldValue(collectionId, item.id, fieldId, value),
-    [setFieldValue, collectionId, item.id]
+    (field: RecordField, value: RecordValue) =>
+      getActiveProfile().setFieldValue(collectionId, item.id, field, value),
+    [collectionId, item.id]
   );
 
   const handleCaptionToggle = useCallback(() => {
     if (!captionField) return;
-    handleChange(captionField.id, !normalizeStatusBoolean(primaryValue));
+    handleChange(captionField, !normalizeStatusBoolean(primaryValue));
   }, [captionField, handleChange, primaryValue]);
 
   const isToggled =

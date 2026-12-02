@@ -1,7 +1,7 @@
 import type { TemplateCollectionItem } from '@/domain/template';
 import { useCollectionContext } from '@/contexts/collection';
 import { useImageOptions } from '@/contexts/imageOptions';
-import { useActiveProfile } from '@/stores/profileSessionStore';
+import { useProfileFields } from '@/contexts/profileFields';
 import { getVisibleBadges, type BadgePosition, type VisibleBadge } from './BadgeProps';
 import { ItemBadge } from './ItemBadge';
 import { ItemBadgeGroup } from './ItemBadgeGroup';
@@ -23,7 +23,7 @@ type ItemBadgeOverlayProps = {
 };
 
 export function ItemBadgeOverlay({ item }: ItemBadgeOverlayProps) {
-  const fieldViews = useActiveProfile(state => state.fieldViews);
+  const { fieldViews } = useProfileFields();
   const context = useCollectionContext();
   const { badges, badgeArrangement } = useImageOptions();
 

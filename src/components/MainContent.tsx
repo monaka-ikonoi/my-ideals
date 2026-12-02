@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useProfileSessionStore, useActiveProfile } from '@/stores/profileSessionStore';
 import { useProfileListStore } from '@/stores/profileListStore';
+import { ProfileFieldsProvider } from '@/contexts/profileFieldsProvider';
 import { buildTemplateContext, TemplateContext } from '@/contexts/template';
 import { ProfileErrorPage } from './ProfileErrorPage';
 import { ProfilePage } from './ProfilePage';
@@ -35,8 +36,10 @@ export function MainContent() {
 
   return (
     <TemplateScope>
-      <ProfileDialogs />
-      <ProfilePage />
+      <ProfileFieldsProvider>
+        <ProfileDialogs />
+        <ProfilePage />
+      </ProfileFieldsProvider>
     </TemplateScope>
   );
 }

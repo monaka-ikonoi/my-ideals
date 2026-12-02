@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { useShallow } from 'zustand/shallow';
 import {
   getActiveProfile,
   useActiveProfile,
@@ -7,6 +6,7 @@ import {
 } from '@/stores/profileSessionStore';
 import { buildCollectionContext } from '@/contexts/collection';
 import { useTemplate } from '@/contexts/template';
+import { useProfileFields } from '@/contexts/profileFields';
 import { type TemplateCollection } from '@/domain/template';
 import {
   type ProfileCollection,
@@ -28,12 +28,8 @@ function useFilteredCollections(
   cachedStatus: ProfileCollection,
   hideCompleted: boolean
 ): FilteredCollectionsResult {
-  const { selectedMembers, primaryField } = useActiveProfile(
-    useShallow(state => ({
-      selectedMembers: state.profile.selectedMembers,
-      primaryField: getPrimaryField(state.fields),
-    }))
-  );
+  const selectedMembers = useActiveProfile(state => state.profile.selectedMembers);
+  const primaryField = getPrimaryField(useProfileFields().fields);
 
   return useMemo((): FilteredCollectionsResult => {
     if (collections.length === 0) return { filteredCollections: [], hiddenCount: 0 };
@@ -127,7 +123,7 @@ export function useCollectionFilter() {
   // should stay stable while the user toggles items.
   const cachedStatus = getActiveProfile().profile.collections;
 
-  const fieldViews = useActiveProfile(state => state.fieldViews);
+  const fieldViews = useProfileFields().fieldViews;
   const filter = useProfileSessionStore(state => state.filter);
 
   const predicate = useMemo(() => buildFilterPredicate(fieldViews, filter), [fieldViews, filter]);

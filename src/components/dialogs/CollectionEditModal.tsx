@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import type { TemplateCollection } from '@/domain/template';
 import { getPrimaryField } from '@/domain/profile';
 import { DEFAULT_IMAGE_OPTIONS, ImageOptionsContext } from '@/contexts/imageOptions';
+import { useProfileFields } from '@/contexts/profileFields';
 import { useTemplate } from '@/contexts/template';
-import { useActiveProfile } from '@/stores/profileSessionStore';
 import { useCollectionStats } from '@/hooks/useStats';
 import { FullScreenModal } from '../ui/FullScreenModal';
 import { MemberSelector } from '../MemberSelector';
@@ -41,8 +41,8 @@ export function CollectionEditModal({ collectionId, onClose }: CollectionEditMod
 
   const [selectedMember, setSelectedMember] = useState<string | undefined>(availableMembers[0]?.id);
 
-  const primaryField = useActiveProfile(state => getPrimaryField(state.fields));
-  const recordMode = useActiveProfile(state => state.profile.mode);
+  const { mode: recordMode, fields } = useProfileFields();
+  const primaryField = getPrimaryField(fields);
   const editImageOptions = useMemo(() => {
     const badges: BadgeMap =
       recordMode === 'standard'

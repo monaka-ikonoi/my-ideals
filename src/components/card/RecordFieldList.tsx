@@ -1,8 +1,7 @@
-import { useShallow } from 'zustand/shallow';
-import type { ItemRecord, RecordFieldView, RecordValue } from '@/domain/profile';
+import type { ItemRecord, RecordField, RecordFieldView, RecordValue } from '@/domain/profile';
 import type { TemplateCollectionItem } from '@/domain/template';
 import { useCollectionContext } from '@/contexts/collection';
-import { useActiveProfile } from '@/stores/profileSessionStore';
+import { useProfileFields } from '@/contexts/profileFields';
 import { readField, readFieldView } from '@/utils/recordUtils';
 import { type ItemCardMode } from './types';
 import { ItemCounter } from './ItemCounter';
@@ -108,17 +107,11 @@ type RecordFieldListProps = {
   item: TemplateCollectionItem;
   record: ItemRecord | undefined;
   mode: ItemCardMode;
-  onChange: (fieldId: string, value: RecordValue) => void;
+  onChange: (field: RecordField, value: RecordValue) => void;
 };
 
 export function RecordFieldList({ item, record, mode, onChange }: RecordFieldListProps) {
-  const { fields, fieldViews, recordMode } = useActiveProfile(
-    useShallow(state => ({
-      fields: state.fields,
-      fieldViews: state.fieldViews,
-      recordMode: state.profile.mode,
-    }))
-  );
+  const { mode: recordMode, fields, fieldViews } = useProfileFields();
   const showLabel = recordMode === 'custom';
   const visibleFields = mode === 'edit' ? fields.filter(field => field.primary) : fields;
   const computedFields =
@@ -133,7 +126,7 @@ export function RecordFieldList({ item, record, mode, onChange }: RecordFieldLis
           value={readField(record, field)}
           showLabel={showLabel}
           mode={mode}
-          onChange={value => onChange(field.id, value)}
+          onChange={value => onChange(field, value)}
         />
       ))}
       {computedFields.length > 0 && (

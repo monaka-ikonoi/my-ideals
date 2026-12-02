@@ -7,6 +7,7 @@ import type { RecordFieldView } from '@/domain/profile';
 import type { FilterExpression, FilterGroup, FilterNode } from '@/services/filter';
 import { useActiveProfile, useProfileSessionStore } from '@/stores/profileSessionStore';
 import { useSettingsStore } from '@/stores/settingsStore';
+import { useProfileFields } from '@/contexts/profileFields';
 import { resolveSpecialFieldName } from '@/utils/recordUtils';
 import {
   FILTER_GROUP_MAX_DEPTH,
@@ -266,12 +267,8 @@ type CollectionFilterModalProps = {
 export function CollectionFilterModal({ onClose }: CollectionFilterModalProps) {
   const { t } = useTranslation();
 
-  const { profileId, fieldViews } = useActiveProfile(
-    useShallow(state => ({
-      profileId: state.profile.id,
-      fieldViews: state.fieldViews,
-    }))
-  );
+  const profileId = useActiveProfile(state => state.profile.id);
+  const fieldViews = useProfileFields().fieldViews;
   const { filter, setFilterExpression } = useProfileSessionStore(
     useShallow(state => ({
       filter: state.filter,
