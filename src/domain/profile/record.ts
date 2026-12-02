@@ -43,6 +43,3 @@ export const getPrimaryField = (fields: RecordField[]): RecordField =>
 
 export const getRootField = (fields: RecordField[]): RecordField | undefined =>
   fields.find(field => field.root);
-
-export const isBooleanField = (field: RecordField): boolean => field.type === 'boolean';
-export const isNumberField = (field: RecordField): boolean => field.type === 'number';

@@ -2,7 +2,6 @@ import {
   buildRecordFields,
   getPrimaryField,
   getRootField,
-  isNumberField,
   type ComputedField,
   type Profile,
   type RecordField,
@@ -73,7 +72,8 @@ export function applyRecordMode(profile: Profile, change: RecordModeChange) {
           const count = normalizeStatusNumber(value);
           value = Math.max(field === wantedField ? -count : count, 0);
         }
-        value = isNumberField(field) ? normalizeStatusNumber(value) : normalizeStatusBoolean(value);
+        value =
+          field.type === 'number' ? normalizeStatusNumber(value) : normalizeStatusBoolean(value);
         migrated = writeField(migrated, field, value);
       }
 

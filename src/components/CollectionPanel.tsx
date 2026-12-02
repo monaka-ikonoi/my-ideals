@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { type TemplateCollection } from '@/domain/template';
 import { debugLog } from '@/utils/debug';
 import { useCollectionStats } from '@/hooks/useStats';
-import { getPrimaryField, isNumberField } from '@/domain/profile';
+import { getPrimaryField } from '@/domain/profile';
 import { CollectionGrid } from './CollectionGrid';
 import { PencilSquareIcon, PhotoIcon } from '@heroicons/react/24/outline';
 import { useDialogStore } from '@/stores/dialogStore';
@@ -24,7 +24,7 @@ export const CollectionPanel = memo(function CollectionPanel({
 
   const stats = useCollectionStats(collection, baseCollection);
 
-  const primaryIsNumber = isNumberField(getPrimaryField(useProfileFields().fields));
+  const primaryIsNumber = getPrimaryField(useProfileFields().fields).type === 'number';
 
   return (
     <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
