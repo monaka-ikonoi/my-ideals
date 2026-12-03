@@ -17,7 +17,17 @@ export function ProfileFieldsProvider({ children }: { children: React.ReactNode 
   const fieldViews = useMemo(() => buildRecordFieldViews(source), [source]);
 
   return (
-    <ProfileFieldsContext value={{ mode: source.mode, fields, fieldViews }}>
+    <ProfileFieldsContext
+      value={{
+        mode: source.mode,
+        fields,
+        fieldViews,
+        raw: {
+          customFields: source.customFields,
+          computedFields: source.computedFields,
+        },
+      }}
+    >
       {children}
     </ProfileFieldsContext>
   );
