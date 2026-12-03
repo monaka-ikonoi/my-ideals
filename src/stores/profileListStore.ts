@@ -5,10 +5,12 @@ import { nanoid } from 'nanoid';
 import {
   CURRENT_PROFILE_VERSION,
   RecordFieldsSchema,
+  ComputedFieldsSchema,
   type Profile,
   type ProfileTemplateInfo,
   type RecordField,
   type RecordMode,
+  type ComputedField,
 } from '@/domain/profile';
 import { getProfileStorage } from '@/storage/ProfileStorage';
 import { useSettingsStore } from './settingsStore';
@@ -31,7 +33,8 @@ type ProfileListStore = {
     name: string,
     templateInfo: ProfileTemplateInfo,
     mode: RecordMode,
-    customFields?: RecordField[]
+    customFields?: RecordField[],
+    computedFields?: ComputedField[]
   ) => Promise<string>;
   importProfile: (profile: Profile, overwrite: boolean) => Promise<string>;
   deleteProfile: (id: string) => Promise<void>;
@@ -82,7 +85,7 @@ export const useProfileListStore = create<ProfileListStore>()(
           });
         },
 
-        createProfile: async (name, templateInfo, mode, customFields) => {
+        createProfile: async (name, templateInfo, mode, customFields, computedFields) => {
           const id = nanoid();
           const newProfile: Profile = {
             magic: 'my-ideals-profile',
@@ -92,6 +95,10 @@ export const useProfileListStore = create<ProfileListStore>()(
             template: templateInfo,
             mode,
             ...(mode === 'custom' && { customFields: RecordFieldsSchema.parse(customFields) }),
+            ...(mode === 'custom' &&
+              computedFields?.length && {
+                computedFields: ComputedFieldsSchema.parse(computedFields),
+              }),
             selectedMembers: [],
             collections: {},
             lastModified: Date.now(),
