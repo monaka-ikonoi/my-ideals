@@ -182,10 +182,11 @@
       }
     },
     "record-fields": {
+      "title": "Record Fields",
+      "hint": "Editable fields",
       "inherited-hint": "This field takes over the records of the current mode, so it cannot be removed.",
       "type-change-hint": "Existing records will be converted on save: a counter value above zero becomes checked, and a checked box becomes 1. Counts other than 0 and 1 cannot be recovered.",
       "add": "Add Field",
-      "remove": "Remove Field",
       "move-up": "Move Up",
       "move-down": "Move Down",
       "name-label": "Name",
@@ -198,6 +199,17 @@
       "error-name": "Enter 1-8 characters",
       "error-id": "Start with a letter; use letters, digits, - and _",
       "error-id-duplicate": "This ID is already used"
+    },
+    "computed-fields": {
+      "title": "Computed Fields",
+      "hint": "Read-only fields automatically calculated from record fields.",
+      "add": "Add Computed Field",
+      "source": "Source Field",
+      "transform": "Transform",
+      "keep-all": "Exclude all comps",
+      "keep-limit": "Exclude up to X comps",
+      "maximum-comps": "Limit",
+      "error-source": "Source field is required."
     },
     "collection-filter": {
       "title": "Filter Items",

@@ -5,7 +5,7 @@ import { getCompStats } from './stats';
 
 type FieldViewTransform = NonNullable<RecordFieldView['transform']>;
 
-const sourceTypes: Record<TransformDefinition['operation'], RecordField['type']> = {
+export const TransformSourceTypes: Record<TransformDefinition['operation'], RecordField['type']> = {
   compRemainder: 'number',
 };
 
@@ -13,7 +13,7 @@ export function transformTypeCompatible(
   operation: TransformDefinition['operation'],
   sourceType: RecordField['type']
 ): boolean {
-  return sourceTypes[operation] === sourceType;
+  return TransformSourceTypes[operation] === sourceType;
 }
 
 function compRemainder(source: RecordField, keepComps = Infinity): FieldViewTransform {

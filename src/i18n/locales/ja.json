@@ -182,10 +182,11 @@
       }
     },
     "record-fields": {
+      "title": "記録フィールド",
+      "hint": "直接に編集できるフィールド",
       "inherited-hint": "このフィールドは現在のモードの記録を引き継ぐため、削除はできません。",
       "type-change-hint": "保存時に既存の記録が変換されます。カウンターの値が 1 以上ならチェック済みに、チェック済みなら 1 になります。0 と 1 以外のカウントは元に戻せません。",
       "add": "フィールドを追加",
-      "remove": "フィールドを削除",
       "move-up": "上へ",
       "move-down": "下へ",
       "name-label": "名前",
@@ -198,6 +199,17 @@
       "error-name": "1〜8文字で入力してください",
       "error-id": "英字で始め、英数字、-、_ のみ使用できます",
       "error-id-duplicate": "この ID はすでに使用されています"
+    },
+    "computed-fields": {
+      "title": "算出フィールド",
+      "hint": "記録フィールドをもとに自動計算される読み取り専用フィールド",
+      "add": "算出フィールドを追加",
+      "source": "参照元",
+      "transform": "変換",
+      "keep-all": "すべてのコンプ除く",
+      "keep-limit": "Xコンプまで除く",
+      "maximum-comps": "上限",
+      "error-source": "参照元は必須です"
     },
     "collection-filter": {
       "title": "絞り込む",

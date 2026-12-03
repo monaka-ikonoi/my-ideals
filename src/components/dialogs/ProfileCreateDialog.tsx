@@ -7,12 +7,10 @@ import { usePredefinedTemplates } from '@/hooks/usePredefinedTemplates';
 import { TemplateUrlInput } from '../TemplateUrlInput';
 import { DropdownSelect } from '../ui/DropdownSelect';
 import { FullScreenModal } from '../ui/FullScreenModal';
-import {
-  buildRecordFieldDrafts,
-  parseRecordFieldDrafts,
-  validateRecordFieldDrafts,
-} from './RecordFieldDrafts';
-import { RecordFieldsEditor } from './RecordFieldsEditor';
+import { parseComputedFieldDrafts, type DraftComputedField } from './ComputedFieldDrafts';
+import { getProfileFieldDraftValidation } from './ProfileFieldDrafts';
+import { ProfileFieldsEditor } from './ProfileFieldsEditor';
+import { buildRecordFieldDrafts, parseRecordFieldDrafts } from './RecordFieldDrafts';
 import { toast } from 'sonner';
 import { getErrorMessage } from '@/utils/error';
 import { ArrowLeftIcon, UsersIcon, LinkIcon, ListBulletIcon } from '@heroicons/react/24/outline';
@@ -27,7 +25,8 @@ export function ProfileCreateDialog({ onClose }: ProfileCreateDialogProps) {
   const [step, setStep] = useState<'common' | 'fields'>('common');
   const [profileName, setProfileName] = useState('');
   const [mode, setMode] = useState<RecordMode>('standard');
-  const [drafts, setDrafts] = useState(() => buildRecordFieldDrafts());
+  const [recordDrafts, setRecordDrafts] = useState(() => buildRecordFieldDrafts());
+  const [computedDrafts, setComputedDrafts] = useState<DraftComputedField[]>([]);
 
   const createProfile = useProfileListStore(state => state.createProfile);
   const { configured, loading, templates } = usePredefinedTemplates();
@@ -52,19 +51,31 @@ export function ProfileCreateDialog({ onClose }: ProfileCreateDialogProps) {
     },
   });
 
+  const validation = useMemo(
+    () => getProfileFieldDraftValidation(recordDrafts, computedDrafts),
+    [recordDrafts, computedDrafts]
+  );
   const canCreate = fetchState.status === 'success' && !!profileName.trim();
-  const canCreateCustom = canCreate && mode === 'custom' && validateRecordFieldDrafts(drafts);
+  const canCreateCustom = canCreate && mode === 'custom' && validation.isValid;
 
   const handleCreate = async () => {
     const name = profileName.trim();
     if (!canCreate || !template) return;
 
     try {
+      const fieldConfig =
+        mode === 'custom'
+          ? {
+              customFields: parseRecordFieldDrafts(recordDrafts),
+              computedFields: parseComputedFieldDrafts(computedDrafts, recordDrafts),
+            }
+          : undefined;
       await createProfile(
         name,
         { id: template.id, link: url.trim(), revision: template.revision },
         mode,
-        mode === 'custom' ? parseRecordFieldDrafts(drafts) : undefined
+        fieldConfig?.customFields,
+        fieldConfig?.computedFields
       );
       toast.success(t('toast.profile-created', { name }));
       onClose();
@@ -195,7 +206,13 @@ export function ProfileCreateDialog({ onClose }: ProfileCreateDialogProps) {
               )}
             </div>
           ) : (
-            <RecordFieldsEditor drafts={drafts} onChange={setDrafts} />
+            <ProfileFieldsEditor
+              recordDrafts={recordDrafts}
+              computedDrafts={computedDrafts}
+              validation={validation}
+              onRecordDraftsChange={setRecordDrafts}
+              onComputedDraftsChange={setComputedDrafts}
+            />
           )}
         </div>
 

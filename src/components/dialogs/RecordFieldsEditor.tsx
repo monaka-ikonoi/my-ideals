@@ -1,14 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { ChevronDownIcon, ChevronUpIcon, PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
-import {
-  RECORD_FIELD_ID_MAX_LENGTH,
-  RECORD_FIELD_NAME_MAX_LENGTH,
-  RECORD_FIELDS_MAX,
-  RecordFieldIdSchema,
-  RecordFieldNameSchema,
-} from '@/domain/profile';
+import { PlusIcon } from '@heroicons/react/24/outline';
+import { RECORD_FIELDS_MAX } from '@/domain/profile';
 import { normalizeStatusBoolean, normalizeStatusNumber } from '@/utils/utils';
-import { FieldTypes, type DraftField, newRecordFieldDraftEntry } from './RecordFieldDrafts';
+import { FieldTypes, newRecordFieldDraftEntry, type DraftField } from './RecordFieldDrafts';
+import { FieldCardActions, FieldIdentityInputs } from './FieldEditorControls';
 import { DropdownSelect } from '../ui/DropdownSelect';
 import { IntegerInput } from '../ui/IntegerInput';
 
@@ -16,11 +11,7 @@ const inputClass = `rounded-lg border px-3 py-2 text-sm focus:ring-1 focus:outli
   disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-50
   disabled:text-gray-500`;
 const validClass = 'border-gray-300 focus:border-blue-500 focus:ring-blue-500';
-const invalidClass = 'border-red-300 focus:border-red-500 focus:ring-red-500';
-const iconButtonClass = `rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600
-  disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent`;
 const labelClass = 'block text-xs font-medium text-gray-500';
-const errorClass = 'mt-1 text-xs break-words text-red-500';
 const controlBoxClass = 'mt-1 flex h-[38px] items-center justify-center';
 
 type RecordFieldCardProps = {
@@ -50,40 +41,10 @@ function RecordFieldCard({
 }: RecordFieldCardProps) {
   const { t } = useTranslation();
 
-  const idError = !RecordFieldIdSchema.safeParse(draft.id).success
-    ? t('dialog.record-fields.error-id')
-    : isIdDuplicate
-      ? t('dialog.record-fields.error-id-duplicate')
-      : null;
-  const nameError = !RecordFieldNameSchema.safeParse(draft.name).success;
-
   return (
     <div className="rounded-xl border border-gray-200 p-3">
       <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
-        <div className="w-32">
-          <label className={labelClass}>{t('dialog.record-fields.id-label')}</label>
-          <input
-            type="text"
-            value={draft.id}
-            maxLength={RECORD_FIELD_ID_MAX_LENGTH}
-            disabled={!draft.isNew}
-            onChange={e => onChange({ id: e.target.value })}
-            className={`mt-1 w-full font-mono ${inputClass} ${idError ? invalidClass : validClass}`}
-          />
-          {draft.isNew && idError && <p className={errorClass}>{idError}</p>}
-        </div>
-
-        <div className="w-32">
-          <label className={labelClass}>{t('dialog.record-fields.name-label')}</label>
-          <input
-            type="text"
-            value={draft.name}
-            maxLength={RECORD_FIELD_NAME_MAX_LENGTH}
-            onChange={e => onChange({ name: e.target.value })}
-            className={`mt-1 w-full ${inputClass} ${nameError ? invalidClass : validClass}`}
-          />
-          {nameError && <p className={errorClass}>{t('dialog.record-fields.error-name')}</p>}
-        </div>
+        <FieldIdentityInputs draft={draft} isIdDuplicate={isIdDuplicate} onChange={onChange} />
 
         <div>
           <label className={labelClass}>{t('dialog.record-fields.primary-label')}</label>
@@ -139,38 +100,13 @@ function RecordFieldCard({
           )}
         </div>
 
-        <div className="ml-auto">
-          <span className={`${labelClass} invisible`}>&nbsp;</span>
-          <div className={`${controlBoxClass} gap-1`}>
-            <button
-              type="button"
-              onClick={() => onMove(-1)}
-              disabled={isFirst}
-              className={iconButtonClass}
-              title={t('dialog.record-fields.move-up')}
-            >
-              <ChevronUpIcon className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onMove(1)}
-              disabled={isLast}
-              className={iconButtonClass}
-              title={t('dialog.record-fields.move-down')}
-            >
-              <ChevronDownIcon className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={onRemove}
-              disabled={!canRemove}
-              className={`ml-1 ${iconButtonClass} hover:text-red-600`}
-              title={t('dialog.record-fields.remove')}
-            >
-              <TrashIcon className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
+        <FieldCardActions
+          isFirst={isFirst}
+          isLast={isLast}
+          canRemove={canRemove}
+          onMove={onMove}
+          onRemove={onRemove}
+        />
       </div>
 
       {draft.isInherited && (
@@ -186,10 +122,11 @@ function RecordFieldCard({
 
 type RecordFieldsEditorProps = {
   drafts: DraftField[];
+  duplicateIds: ReadonlySet<string>;
   onChange: (drafts: DraftField[]) => void;
 };
 
-export function RecordFieldsEditor({ drafts, onChange }: RecordFieldsEditorProps) {
+export function RecordFieldsEditor({ drafts, duplicateIds, onChange }: RecordFieldsEditorProps) {
   const { t } = useTranslation();
 
   const hasInheritedField = drafts.some(draft => draft.isInherited);
@@ -222,12 +159,13 @@ export function RecordFieldsEditor({ drafts, onChange }: RecordFieldsEditorProps
 
   return (
     <>
+      <p className="mb-3 text-xs text-gray-500">{t('dialog.record-fields.hint')}</p>
       <div className="space-y-2">
         {drafts.map((draft, index) => (
           <RecordFieldCard
             key={draft.key}
             draft={draft}
-            isIdDuplicate={drafts.some(other => other.key !== draft.key && other.id === draft.id)}
+            isIdDuplicate={duplicateIds.has(draft.id)}
             isFirst={index === 0}
             isLast={index === drafts.length - 1}
             canRemove={drafts.length > 1 && !draft.isInherited}

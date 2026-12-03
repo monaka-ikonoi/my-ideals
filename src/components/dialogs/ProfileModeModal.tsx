@@ -1,19 +1,16 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RECORD_FIELDS_MAX, RecordModes, getPrimaryField, type RecordMode } from '@/domain/profile';
-import {
-  getActiveProfile,
-  useActiveProfile,
-  useProfileSessionStore,
-} from '@/stores/profileSessionStore';
+import { getActiveProfile, useProfileSessionStore } from '@/stores/profileSessionStore';
 import { useProfileFields } from '@/contexts/profileFields';
+import { buildComputedFieldDrafts, parseComputedFieldDrafts } from './ComputedFieldDrafts';
+import { getProfileFieldDraftValidation } from './ProfileFieldDrafts';
+import { ProfileFieldsEditor } from './ProfileFieldsEditor';
 import {
   buildRecordFieldDrafts,
   parseRecordFieldDrafts,
-  validateRecordFieldDrafts,
   splitCountModeFields,
 } from './RecordFieldDrafts';
-import { RecordFieldsEditor } from './RecordFieldsEditor';
 import { DropdownSelect } from '../ui/DropdownSelect';
 import { FullScreenModal } from '../ui/FullScreenModal';
 
@@ -24,25 +21,38 @@ type ProfileModeModalProps = {
 export function ProfileModeModal({ onClose }: ProfileModeModalProps) {
   const { t } = useTranslation();
 
-  const currentMode = useActiveProfile(state => state.profile.mode);
-  const fields = useProfileFields().fields;
+  const {
+    mode: currentMode,
+    fields,
+    raw: { computedFields },
+  } = useProfileFields();
 
   const [mode, setMode] = useState<RecordMode>(currentMode);
-  const [drafts, setDrafts] = useState(() => buildRecordFieldDrafts(fields));
+  const [recordDrafts, setRecordDrafts] = useState(() => buildRecordFieldDrafts(fields));
+  const [computedDrafts, setComputedDrafts] = useState(() =>
+    buildComputedFieldDrafts(computedFields ?? [], recordDrafts)
+  );
   const [sourceFieldId, setSourceFieldId] = useState(() => getPrimaryField(fields).id);
 
-  const wantedDraft = drafts.find(draft => draft.countSplitPart === 'wanted');
+  const wantedDraft = recordDrafts.find(draft => draft.countSplitPart === 'wanted');
+  const validation = useMemo(
+    () => getProfileFieldDraftValidation(recordDrafts, computedDrafts),
+    [recordDrafts, computedDrafts]
+  );
+
   const canSave =
     mode === 'custom'
-      ? validateRecordFieldDrafts(drafts)
+      ? validation.isValid
       : currentMode !== 'custom' || fields.some(field => field.id === sourceFieldId);
+
   const handleSave = () => {
     if (!canSave) return;
     getActiveProfile().setMode(
       mode === 'custom'
         ? {
             mode,
-            fields: parseRecordFieldDrafts(drafts),
+            fields: parseRecordFieldDrafts(recordDrafts),
+            computedFields: parseComputedFieldDrafts(computedDrafts, recordDrafts),
             ...(wantedDraft && { splitCount: { wantedFieldId: wantedDraft.id } }),
           }
         : { mode, ...(currentMode === 'custom' && { sourceFieldId }) }
@@ -84,9 +94,9 @@ export function ProfileModeModal({ onClose }: ProfileModeModalProps) {
                 <input
                   type="checkbox"
                   checked={!!wantedDraft}
-                  disabled={!wantedDraft && drafts.length >= RECORD_FIELDS_MAX}
+                  disabled={!wantedDraft && recordDrafts.length >= RECORD_FIELDS_MAX}
                   onChange={event => {
-                    setDrafts(current => splitCountModeFields(current, event.target.checked));
+                    setRecordDrafts(current => splitCountModeFields(current, event.target.checked));
                   }}
                   className="mt-0.5 h-4 w-4 shrink-0 border-gray-300 accent-blue-600
                     focus:ring-blue-500"
@@ -120,7 +130,15 @@ export function ProfileModeModal({ onClose }: ProfileModeModalProps) {
             </div>
           )}
 
-          {mode === 'custom' && <RecordFieldsEditor drafts={drafts} onChange={setDrafts} />}
+          {mode === 'custom' && (
+            <ProfileFieldsEditor
+              recordDrafts={recordDrafts}
+              computedDrafts={computedDrafts}
+              validation={validation}
+              onRecordDraftsChange={setRecordDrafts}
+              onComputedDraftsChange={setComputedDrafts}
+            />
+          )}
         </div>
 
         <div className="flex shrink-0 justify-end gap-2 border-t border-gray-100 px-4 py-3 sm:px-6">
