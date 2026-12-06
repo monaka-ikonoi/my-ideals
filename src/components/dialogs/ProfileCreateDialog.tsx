@@ -7,10 +7,17 @@ import { usePredefinedTemplates } from '@/hooks/usePredefinedTemplates';
 import { TemplateUrlInput } from '../TemplateUrlInput';
 import { DropdownSelect } from '../ui/DropdownSelect';
 import { FullScreenModal } from '../ui/FullScreenModal';
-import { parseComputedFieldDrafts, type DraftComputedField } from './ComputedFieldDrafts';
-import { getProfileFieldDraftValidation } from './ProfileFieldDrafts';
+import {
+  parseComputedFieldDrafts,
+  validateComputedFieldDrafts,
+  type DraftComputedField,
+} from './ComputedFieldDrafts';
 import { ProfileFieldsEditor } from './ProfileFieldsEditor';
-import { buildRecordFieldDrafts, parseRecordFieldDrafts } from './RecordFieldDrafts';
+import {
+  buildRecordFieldDrafts,
+  parseRecordFieldDrafts,
+  validateRecordFieldDrafts,
+} from './RecordFieldDrafts';
 import { toast } from 'sonner';
 import { getErrorMessage } from '@/utils/error';
 import { ArrowLeftIcon, UsersIcon, LinkIcon, ListBulletIcon } from '@heroicons/react/24/outline';
@@ -51,12 +58,14 @@ export function ProfileCreateDialog({ onClose }: ProfileCreateDialogProps) {
     },
   });
 
-  const validation = useMemo(
-    () => getProfileFieldDraftValidation(recordDrafts, computedDrafts),
-    [recordDrafts, computedDrafts]
+  const recordFieldsValid = useMemo(() => validateRecordFieldDrafts(recordDrafts), [recordDrafts]);
+  const computedFieldsValid = useMemo(
+    () => validateComputedFieldDrafts(computedDrafts, recordDrafts),
+    [computedDrafts, recordDrafts]
   );
   const canCreate = fetchState.status === 'success' && !!profileName.trim();
-  const canCreateCustom = canCreate && mode === 'custom' && validation.isValid;
+  const canCreateCustom =
+    canCreate && mode === 'custom' && recordFieldsValid && computedFieldsValid;
 
   const handleCreate = async () => {
     const name = profileName.trim();
@@ -209,7 +218,8 @@ export function ProfileCreateDialog({ onClose }: ProfileCreateDialogProps) {
             <ProfileFieldsEditor
               recordDrafts={recordDrafts}
               computedDrafts={computedDrafts}
-              validation={validation}
+              recordFieldsValid={recordFieldsValid}
+              computedFieldsValid={computedFieldsValid}
               onRecordDraftsChange={setRecordDrafts}
               onComputedDraftsChange={setComputedDrafts}
             />

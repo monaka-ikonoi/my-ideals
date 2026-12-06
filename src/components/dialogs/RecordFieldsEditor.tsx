@@ -122,11 +122,10 @@ function RecordFieldCard({
 
 type RecordFieldsEditorProps = {
   drafts: DraftField[];
-  duplicateIds: ReadonlySet<string>;
   onChange: (drafts: DraftField[]) => void;
 };
 
-export function RecordFieldsEditor({ drafts, duplicateIds, onChange }: RecordFieldsEditorProps) {
+export function RecordFieldsEditor({ drafts, onChange }: RecordFieldsEditorProps) {
   const { t } = useTranslation();
 
   const hasInheritedField = drafts.some(draft => draft.isInherited);
@@ -165,7 +164,7 @@ export function RecordFieldsEditor({ drafts, duplicateIds, onChange }: RecordFie
           <RecordFieldCard
             key={draft.key}
             draft={draft}
-            isIdDuplicate={duplicateIds.has(draft.id)}
+            isIdDuplicate={drafts.some(other => other.key !== draft.key && other.id === draft.id)}
             isFirst={index === 0}
             isLast={index === drafts.length - 1}
             canRemove={drafts.length > 1 && !draft.isInherited}

@@ -3,13 +3,17 @@ import { useTranslation } from 'react-i18next';
 import { RECORD_FIELDS_MAX, RecordModes, getPrimaryField, type RecordMode } from '@/domain/profile';
 import { getActiveProfile, useProfileSessionStore } from '@/stores/profileSessionStore';
 import { useProfileFields } from '@/contexts/profileFields';
-import { buildComputedFieldDrafts, parseComputedFieldDrafts } from './ComputedFieldDrafts';
-import { getProfileFieldDraftValidation } from './ProfileFieldDrafts';
+import {
+  buildComputedFieldDrafts,
+  parseComputedFieldDrafts,
+  validateComputedFieldDrafts,
+} from './ComputedFieldDrafts';
 import { ProfileFieldsEditor } from './ProfileFieldsEditor';
 import {
   buildRecordFieldDrafts,
   parseRecordFieldDrafts,
   splitCountModeFields,
+  validateRecordFieldDrafts,
 } from './RecordFieldDrafts';
 import { DropdownSelect } from '../ui/DropdownSelect';
 import { FullScreenModal } from '../ui/FullScreenModal';
@@ -35,14 +39,15 @@ export function ProfileModeModal({ onClose }: ProfileModeModalProps) {
   const [sourceFieldId, setSourceFieldId] = useState(() => getPrimaryField(fields).id);
 
   const wantedDraft = recordDrafts.find(draft => draft.countSplitPart === 'wanted');
-  const validation = useMemo(
-    () => getProfileFieldDraftValidation(recordDrafts, computedDrafts),
-    [recordDrafts, computedDrafts]
+  const recordFieldsValid = useMemo(() => validateRecordFieldDrafts(recordDrafts), [recordDrafts]);
+  const computedFieldsValid = useMemo(
+    () => validateComputedFieldDrafts(computedDrafts, recordDrafts),
+    [computedDrafts, recordDrafts]
   );
 
   const canSave =
     mode === 'custom'
-      ? validation.isValid
+      ? recordFieldsValid && computedFieldsValid
       : currentMode !== 'custom' || fields.some(field => field.id === sourceFieldId);
 
   const handleSave = () => {
@@ -134,7 +139,8 @@ export function ProfileModeModal({ onClose }: ProfileModeModalProps) {
             <ProfileFieldsEditor
               recordDrafts={recordDrafts}
               computedDrafts={computedDrafts}
-              validation={validation}
+              recordFieldsValid={recordFieldsValid}
+              computedFieldsValid={computedFieldsValid}
               onRecordDraftsChange={setRecordDrafts}
               onComputedDraftsChange={setComputedDrafts}
             />

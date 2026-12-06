@@ -103,14 +103,12 @@ function ComputedFieldCard({
 type ComputedFieldsEditorProps = {
   drafts: DraftComputedField[];
   recordDrafts: DraftField[];
-  duplicateIds: ReadonlySet<string>;
   onChange: (drafts: DraftComputedField[]) => void;
 };
 
 export function ComputedFieldsEditor({
   drafts,
   recordDrafts,
-  duplicateIds,
   onChange,
 }: ComputedFieldsEditorProps) {
   const { t } = useTranslation();
@@ -141,7 +139,7 @@ export function ComputedFieldsEditor({
         <ComputedFieldCard
           key={draft.key}
           draft={draft}
-          isIdDuplicate={duplicateIds.has(draft.id)}
+          isIdDuplicate={drafts.some(other => other.key !== draft.key && other.id === draft.id)}
           sourceOptions={fieldsByType[TransformSourceTypes[draft.transform.operation]]}
           isFirst={index === 0}
           isLast={index === drafts.length - 1}
