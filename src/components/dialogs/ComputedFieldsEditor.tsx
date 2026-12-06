@@ -2,12 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlusIcon } from '@heroicons/react/24/outline';
 import { RECORD_FIELDS_MAX } from '@/domain/profile';
-import { TransformSourceTypes } from '@/services/recordTransform';
-import {
-  defaultComputedFieldOperation,
-  newComputedFieldDraftEntry,
-  type DraftComputedField,
-} from './ComputedFieldDrafts';
+import { newComputedFieldDraftEntry, type DraftComputedField } from './ComputedFieldDrafts';
 import { FieldCardActions, FieldIdentityInputs } from './FieldEditorControls';
 import type { DraftField } from './RecordFieldDrafts';
 import { DropdownSelect, type DropdownOption } from '../ui/DropdownSelect';
@@ -113,16 +108,15 @@ export function ComputedFieldsEditor({
 }: ComputedFieldsEditorProps) {
   const { t } = useTranslation();
 
-  const fieldsByType = useMemo(() => {
-    const toOption = ({ key, id, name }: DraftField) => ({ value: key, label: `${name} (${id})` });
-    return {
-      number: recordDrafts.filter(field => field.type === 'number').map(toOption),
-      boolean: recordDrafts.filter(field => field.type === 'boolean').map(toOption),
-    };
-  }, [recordDrafts]);
+  const sourceOptions = useMemo(
+    () => recordDrafts.map(({ key, id, name }) => ({ value: key, label: `${name} (${id})` })),
+    [recordDrafts]
+  );
 
-  const defaultSourceKey =
-    fieldsByType[TransformSourceTypes[defaultComputedFieldOperation]][0]?.value ?? null;
+  const defaultSourceKey = useMemo(
+    () => recordDrafts.find(field => field.primary)!.key,
+    [recordDrafts]
+  );
 
   const moveDraft = (index: number, offset: number) => {
     const target = index + offset;
@@ -140,7 +134,7 @@ export function ComputedFieldsEditor({
           key={draft.key}
           draft={draft}
           isIdDuplicate={drafts.some(other => other.key !== draft.key && other.id === draft.id)}
-          sourceOptions={fieldsByType[TransformSourceTypes[draft.transform.operation]]}
+          sourceOptions={sourceOptions}
           isFirst={index === 0}
           isLast={index === drafts.length - 1}
           onChange={patch =>

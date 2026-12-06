@@ -57,15 +57,12 @@ export const buildRecordFieldViews = (
       (result, computedField) => {
         const sourceField = fields.find(field => field.id === computedField.source);
         if (!sourceField) return result;
-        const transform = buildTransform(sourceField, computedField.transform);
-        if (transform) {
-          result.push({
-            id: `${COMPUTED_VIEW_PREFIX}${computedField.id}`,
-            name: computedField.name,
-            source: sourceField,
-            transform,
-          });
-        }
+        result.push({
+          id: `${COMPUTED_VIEW_PREFIX}${computedField.id}`,
+          name: computedField.name,
+          source: sourceField,
+          transform: buildTransform(sourceField, computedField.transform),
+        });
         return result;
       },
       []

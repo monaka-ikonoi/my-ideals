@@ -1,6 +1,5 @@
 import { nanoid } from 'nanoid';
 import { ComputedFieldsSchema, type ComputedField } from '@/domain/profile';
-import { transformTypeCompatible } from '@/services/recordTransform';
 import type { DraftField } from './RecordFieldDrafts';
 
 export type DraftComputedField = Omit<ComputedField, 'source'> & {
@@ -8,8 +7,6 @@ export type DraftComputedField = Omit<ComputedField, 'source'> & {
   isNew: boolean;
   sourceKey: DraftField['key'] | null;
 };
-
-export const defaultComputedFieldOperation = 'compRemainder';
 
 export function buildComputedFieldDrafts(
   fields: readonly ComputedField[],
@@ -32,7 +29,7 @@ export const newComputedFieldDraftEntry = (
   id: '',
   name: '',
   sourceKey,
-  transform: { operation: defaultComputedFieldOperation },
+  transform: { operation: 'compRemainder' },
 });
 
 const resolveComputedFieldDrafts = (
@@ -41,10 +38,7 @@ const resolveComputedFieldDrafts = (
 ) =>
   drafts.map(({ sourceKey, ...draft }) => ({
     ...draft,
-    source: recordDrafts.find(
-      field =>
-        field.key === sourceKey && transformTypeCompatible(draft.transform.operation, field.type)
-    )?.id,
+    source: recordDrafts.find(field => field.key === sourceKey)?.id,
   }));
 
 export const validateComputedFieldDrafts = (

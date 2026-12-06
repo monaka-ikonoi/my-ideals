@@ -10,7 +10,6 @@ import {
   buildRecordFields,
   getRootField,
 } from './record';
-import { transformTypeCompatible } from '@/services/recordTransform';
 
 export const CURRENT_PROFILE_VERSION = 2;
 
@@ -125,17 +124,10 @@ export const ProfileSchema = z
 
     if (data.mode === 'custom') {
       data.computedFields?.forEach((field, index) => {
-        const sourceType = fieldTypes.get(field.source);
-        if (!sourceType) {
+        if (!fieldTypes.has(field.source)) {
           ctx.addIssue({
             code: 'custom',
             message: `Unrecognized source field id: ${field.source}`,
-            path: ['computedFields', index, 'source'],
-          });
-        } else if (!transformTypeCompatible(field.transform.operation, sourceType)) {
-          ctx.addIssue({
-            code: 'custom',
-            message: `Operation ${field.transform.operation} does not support ${sourceType} fields`,
             path: ['computedFields', index, 'source'],
           });
         }
