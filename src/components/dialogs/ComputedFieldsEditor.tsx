@@ -43,6 +43,18 @@ function ComputedFieldCard({
   return (
     <div className="flex flex-wrap items-start gap-2 rounded-xl border border-gray-200 p-3">
       <FieldIdentityInputs draft={draft} isIdDuplicate={isIdDuplicate} onChange={onChange} />
+      <div role="group" className="w-40 max-w-full">
+        <span className={labelClass}>{t('dialog.computed-fields.source')}</span>
+        <DropdownSelect
+          className={invalidSource ? 'mt-1 rounded-lg ring-1 ring-red-300' : 'mt-1'}
+          value={draft.sourceKey}
+          options={sourceOptions}
+          disabled={sourceOptions.length === 0}
+          placeholder={t('dialog.computed-fields.source')}
+          onChange={sourceKey => onChange({ sourceKey })}
+        />
+        {invalidSource && <p className={errorClass}>{t('dialog.computed-fields.error-source')}</p>}
+      </div>
       {transform.operation === 'compRemainder' && (
         <div role="group" className="w-40 max-w-full">
           <span className={labelClass}>{t('dialog.computed-fields.transform')}</span>
@@ -65,18 +77,6 @@ function ComputedFieldCard({
           />
         </div>
       )}
-      <div role="group" className="w-40 max-w-full">
-        <span className={labelClass}>{t('dialog.computed-fields.source')}</span>
-        <DropdownSelect
-          className={invalidSource ? 'mt-1 rounded-lg ring-1 ring-red-300' : 'mt-1'}
-          value={draft.sourceKey}
-          options={sourceOptions}
-          disabled={sourceOptions.length === 0}
-          placeholder={t('dialog.computed-fields.source')}
-          onChange={sourceKey => onChange({ sourceKey })}
-        />
-        {invalidSource && <p className={errorClass}>{t('dialog.computed-fields.error-source')}</p>}
-      </div>
       {transform.operation === 'compRemainder' && keepComps !== undefined && (
         <div className="w-14">
           <label className={labelClass}>{t('dialog.computed-fields.maximum-comps')}</label>
