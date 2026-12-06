@@ -1,24 +1,30 @@
 import { validateComputedFieldDrafts, type DraftComputedField } from './ComputedFieldDrafts';
 import { validateRecordFieldDrafts, type DraftField } from './RecordFieldDrafts';
 
+function findDuplicateIds(drafts: readonly { id: string }[]) {
+  const seenIds = new Set<string>();
+  const duplicateIds = new Set<string>();
+  for (const { id } of drafts) {
+    if (seenIds.has(id)) duplicateIds.add(id);
+    seenIds.add(id);
+  }
+  return duplicateIds;
+}
+
 export function getProfileFieldDraftValidation(
   recordDrafts: DraftField[],
   computedDrafts: DraftComputedField[]
 ) {
-  const seenIds = new Set<string>();
-  const duplicateIds = new Set<string>();
-  for (const { id } of [...recordDrafts, ...computedDrafts]) {
-    if (seenIds.has(id)) duplicateIds.add(id);
-    seenIds.add(id);
-  }
-
+  const duplicateRecordIds = findDuplicateIds(recordDrafts);
+  const duplicateComputedIds = findDuplicateIds(computedDrafts);
   const validFields = {
-    record:
-      recordDrafts.every(({ id }) => !duplicateIds.has(id)) &&
-      validateRecordFieldDrafts(recordDrafts),
-    computed:
-      computedDrafts.every(({ id }) => !duplicateIds.has(id)) &&
-      validateComputedFieldDrafts(computedDrafts, recordDrafts),
+    record: validateRecordFieldDrafts(recordDrafts),
+    computed: validateComputedFieldDrafts(computedDrafts, recordDrafts),
   };
-  return { duplicateIds, validFields, isValid: validFields.record && validFields.computed };
+  return {
+    duplicateRecordIds,
+    duplicateComputedIds,
+    validFields,
+    isValid: validFields.record && validFields.computed,
+  };
 }

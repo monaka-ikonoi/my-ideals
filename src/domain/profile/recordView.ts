@@ -21,13 +21,14 @@ export type ComputedField = {
   transform: TransformDefinition;
 };
 
-/**
- * Read-only logical access; values are stored, written and migrated through RecordField.
- * Each field has exactly one same-ID identity view, preserving its name, type,
- * default and value semantics without a transform. Transform views have distinct
- * IDs from all fields and other views.
- */
+const COMPUTED_VIEW_PREFIX = '_computed_';
 
+/**
+ * Read-only view; values are stored, written and migrated through the source RecordField.
+ * Identity views keep their RecordField ID and have no transform, preserving saved
+ * badge and filter keys. Computed views use a prefixed ID without changing the
+ * ComputedField configuration. All view IDs are unique within a profile.
+ */
 export type RecordFieldView = {
   id: string;
   name: string;
@@ -57,7 +58,14 @@ export const buildRecordFieldViews = (
         const sourceField = fields.find(field => field.id === computedField.source);
         if (!sourceField) return result;
         const transform = buildTransform(sourceField, computedField.transform);
-        if (transform) result.push({ ...computedField, source: sourceField, transform });
+        if (transform) {
+          result.push({
+            id: `${COMPUTED_VIEW_PREFIX}${computedField.id}`,
+            name: computedField.name,
+            source: sourceField,
+            transform,
+          });
+        }
         return result;
       },
       []

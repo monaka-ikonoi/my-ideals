@@ -91,11 +91,7 @@ export function applyRecordMode(profile: Profile, change: RecordModeChange) {
       const fieldTypes = new Map(toFields.map(field => [field.id, field.type]));
       profile.computedFields = profile.computedFields.filter(field => {
         const sourceType = fieldTypes.get(field.source);
-        return (
-          sourceType &&
-          transformTypeCompatible(field.transform.operation, sourceType) &&
-          !fieldTypes.has(field.id)
-        );
+        return sourceType && transformTypeCompatible(field.transform.operation, sourceType);
       });
     }
     if (profile.computedFields?.length === 0) {

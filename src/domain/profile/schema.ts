@@ -125,13 +125,6 @@ export const ProfileSchema = z
 
     if (data.mode === 'custom') {
       data.computedFields?.forEach((field, index) => {
-        if (fieldTypes.has(field.id)) {
-          ctx.addIssue({
-            code: 'custom',
-            message: `Duplicate field id: ${field.id}`,
-            path: ['computedFields', index, 'id'],
-          });
-        }
         const sourceType = fieldTypes.get(field.source);
         if (!sourceType) {
           ctx.addIssue({

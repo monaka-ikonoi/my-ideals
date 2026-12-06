@@ -19,7 +19,7 @@ type ProfileFieldsEditorProps = {
 export function ProfileFieldsEditor({
   recordDrafts,
   computedDrafts,
-  validation: { duplicateIds, validFields },
+  validation: { duplicateRecordIds, duplicateComputedIds, validFields },
   onRecordDraftsChange,
   onComputedDraftsChange,
 }: ProfileFieldsEditorProps) {
@@ -40,7 +40,7 @@ export function ProfileFieldsEditor({
           content: (
             <RecordFieldsEditor
               drafts={recordDrafts}
-              duplicateIds={duplicateIds}
+              duplicateIds={duplicateRecordIds}
               onChange={onRecordDraftsChange}
             />
           ),
@@ -54,7 +54,7 @@ export function ProfileFieldsEditor({
             <ComputedFieldsEditor
               drafts={computedDrafts}
               recordDrafts={recordDrafts}
-              duplicateIds={duplicateIds}
+              duplicateIds={duplicateComputedIds}
               onChange={onComputedDraftsChange}
             />
           ),
