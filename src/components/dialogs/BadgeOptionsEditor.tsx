@@ -213,8 +213,7 @@ export function BadgeOptionsEditor({ fieldViews, badges, onChange }: BadgeOption
                       options={BADGE_PROPS.variants
                         .filter(
                           variant =>
-                            fieldView.source.type === 'number' ||
-                            !BADGE_PROPS.variantParts[variant].number
+                            fieldView.type === 'number' || !BADGE_PROPS.variantParts[variant].number
                         )
                         .map(variant => ({
                           value: variant,

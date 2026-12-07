@@ -86,7 +86,7 @@ export function parseFilterDraft(
       }
       const field = fieldsById.get(node.fieldId);
       if (!field) return [];
-      return field.source.type === 'number'
+      return field.type === 'number'
         ? [{ fieldId: field.id, type: 'number', op: node.op, value: node.value }]
         : [{ fieldId: field.id, type: 'boolean', value: node.checked }];
     });

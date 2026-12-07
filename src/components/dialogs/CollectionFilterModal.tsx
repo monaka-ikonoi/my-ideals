@@ -99,7 +99,7 @@ function ConditionRow({ draft, fieldViews, onChange, onWrap, onRemove, depth }: 
         placeholder={draft.fieldId}
       />
 
-      {field?.source.type === 'number' ? (
+      {field?.type === 'number' ? (
         <div className="flex w-34 max-w-full shrink-0 flex-wrap items-center gap-1">
           <DropdownSelect
             className="w-16"
@@ -291,7 +291,7 @@ export function CollectionFilterModal({ onClose }: CollectionFilterModalProps) {
     const isAvailable = (node: FilterNode): boolean =>
       node.type === 'group'
         ? node.children.length > 0 && node.children.every(isAvailable)
-        : fieldsById.get(node.fieldId)?.source.type === node.type;
+        : fieldsById.get(node.fieldId)?.type === node.type;
     return (storedHistory ?? []).filter(isAvailable);
   }, [storedHistory, fieldViews]);
 

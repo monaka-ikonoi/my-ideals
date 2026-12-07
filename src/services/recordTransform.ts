@@ -1,11 +1,13 @@
 import type { RecordField } from '@/domain/profile/record';
-import type { RecordFieldView, TransformDefinition } from '@/domain/profile/recordView';
+import type { FieldViewTransform, TransformDefinition } from '@/domain/profile/recordView';
 import { normalizeStatusNumber } from '@/utils/utils';
 import { getCompStats } from './stats';
 
-type FieldViewTransform = NonNullable<RecordFieldView['transform']>;
+type BuiltTransform =
+  | { resultType: 'boolean'; transformFn: FieldViewTransform<boolean> }
+  | { resultType: 'number'; transformFn: FieldViewTransform<number> };
 
-function compRemainder(source: RecordField, keepComps = Infinity): FieldViewTransform {
+function compRemainder(source: RecordField, keepComps = Infinity): FieldViewTransform<number> {
   return (value, { collection, records }, item) => {
     const { perMember } = getCompStats(collection, records, source);
     const members = Array.isArray(item.member) ? item.member : [item.member];
@@ -20,9 +22,12 @@ function compRemainder(source: RecordField, keepComps = Infinity): FieldViewTran
 export function buildTransform(
   source: RecordField,
   definition: TransformDefinition
-): FieldViewTransform {
+): BuiltTransform {
   switch (definition.operation) {
     case 'compRemainder':
-      return compRemainder(source, definition.keepComps);
+      return {
+        resultType: 'number',
+        transformFn: compRemainder(source, definition.keepComps),
+      };
   }
 }

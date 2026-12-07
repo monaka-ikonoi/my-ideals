@@ -147,4 +147,4 @@ export const BADGE_PROPS = {
 export const resolveBadgeVariant = (
   content: BadgeVariant | undefined,
   fieldView: RecordFieldView
-): BadgeVariant => content ?? (fieldView.source.type === 'number' ? 'number' : 'text');
+): BadgeVariant => content ?? (fieldView.type === 'number' ? 'number' : 'text');

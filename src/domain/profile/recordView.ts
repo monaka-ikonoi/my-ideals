@@ -29,15 +29,18 @@ const COMPUTED_VIEW_PREFIX = '_computed_';
  * badge and filter keys. Computed views use a prefixed ID without changing the
  * ComputedField configuration. All view IDs are unique within a profile.
  */
+export type FieldViewTransform<T = RecordValue> = (
+  value: RecordValue,
+  context: CollectionContextData,
+  item: TemplateCollectionItem
+) => T;
+
 export type RecordFieldView = {
   id: string;
   name: string;
   source: RecordField;
-  transform?: (
-    value: RecordValue,
-    context: CollectionContextData,
-    item: TemplateCollectionItem
-  ) => RecordValue;
+  type: RecordField['type'];
+  transform?: FieldViewTransform;
 };
 
 export const buildRecordFieldViews = (
@@ -48,6 +51,7 @@ export const buildRecordFieldViews = (
     id: field.id,
     name: field.name,
     source: field,
+    type: field.type,
   }));
 
   if (source.mode === 'count') return [...identityViews, ...countModeFieldViews(fields[0])];
@@ -57,11 +61,13 @@ export const buildRecordFieldViews = (
       (result, computedField) => {
         const sourceField = fields.find(field => field.id === computedField.source);
         if (!sourceField) return result;
+        const { resultType, transformFn } = buildTransform(sourceField, computedField.transform);
         result.push({
           id: `${COMPUTED_VIEW_PREFIX}${computedField.id}`,
           name: computedField.name,
           source: sourceField,
-          transform: buildTransform(sourceField, computedField.transform),
+          type: resultType,
+          transform: transformFn,
         });
         return result;
       },
