@@ -109,8 +109,8 @@ function ConditionRow({ draft, fieldViews, onChange, onWrap, onRemove, depth }: 
           />
           <IntegerInput
             aria-label={resolveSpecialFieldName(t, field)}
-            defaultValue={draft.value}
-            onValueChange={value => onChange({ value })}
+            value={draft.value}
+            onChange={value => onChange({ value })}
             className="w-16 shrink-0 grow rounded-lg border border-gray-300 px-2 py-2 text-center
               text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
           />

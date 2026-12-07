@@ -14,7 +14,6 @@ export function ItemCounter({ value, setValue, mode = 'normal' }: ItemCounterPro
 
   useEffect(() => {
     if (editorActive && inputRef.current) {
-      inputRef.current.value = value.toString();
       inputRef.current.select();
     }
   }, [editorActive, value]);
@@ -23,14 +22,6 @@ export function ItemCounter({ value, setValue, mode = 'normal' }: ItemCounterPro
     if (mode === 'edit') return;
     setEditorActive(true);
   }, [mode]);
-
-  const handleConfirmEdit = useCallback(
-    (value: number) => {
-      setValue(value);
-      setEditorActive(false);
-    },
-    [setValue]
-  );
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') e.currentTarget.blur();
@@ -61,8 +52,9 @@ export function ItemCounter({ value, setValue, mode = 'normal' }: ItemCounterPro
             <IntegerInput
               ref={inputRef}
               inputMode="numeric"
-              defaultValue={value}
-              onCommit={handleConfirmEdit}
+              value={value}
+              onCommit={setValue}
+              onBlur={() => setEditorActive(false)}
               onKeyDown={handleKeyDown}
               className="font-inherit h-full w-full [appearance:textfield] bg-gray-200 px-1
                 text-center text-inherit tabular-nums outline-none focus:bg-gray-300

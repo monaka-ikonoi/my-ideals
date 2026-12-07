@@ -96,8 +96,8 @@ function ComputedFieldCard({
           <IntegerInput
             min={0}
             step={1}
-            defaultValue={transform.keepComps}
-            onValueChange={limit => onChange({ transform: { ...transform, keepComps: limit } })}
+            value={transform.keepComps}
+            onChange={limit => onChange({ transform: { ...transform, keepComps: limit } })}
             className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-center text-sm
               focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
           />

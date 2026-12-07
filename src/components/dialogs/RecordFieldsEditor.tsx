@@ -84,8 +84,8 @@ function RecordFieldCard({
           <label className={labelClass}>{t('dialog.record-fields.default-label')}</label>
           {draft.type === 'number' ? (
             <IntegerInput
-              defaultValue={normalizeStatusNumber(draft.default)}
-              onValueChange={value => onChange({ default: value })}
+              value={normalizeStatusNumber(draft.default)}
+              onChange={value => onChange({ default: value })}
               className={`mt-1 w-14 text-center ${inputClass} ${validClass}`}
             />
           ) : (

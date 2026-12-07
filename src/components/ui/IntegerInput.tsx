@@ -1,35 +1,61 @@
-import type { ComponentProps } from 'react';
+import { useState, type ComponentProps } from 'react';
 
 type IntegerInputProps = Omit<
   ComponentProps<'input'>,
-  'type' | 'value' | 'defaultValue' | 'onChange' | 'onBlur'
+  'type' | 'min' | 'max' | 'value' | 'defaultValue' | 'onChange'
 > & {
-  defaultValue: number;
-  onValueChange?: (value: number) => void;
+  value: number;
+  min?: number;
+  max?: number;
+  onChange?: (value: number) => void;
   onCommit?: (value: number) => void;
 };
 
 export function IntegerInput({
-  defaultValue,
-  onValueChange,
+  value,
+  min,
+  max,
+  onChange,
   onCommit,
+  onBlur,
   ...props
 }: IntegerInputProps) {
+  const [draft, setDraft] = useState<string | null>(null);
+
+  const parseInteger = (text: string): number | null => {
+    if (!/^-?\d+$/.test(text)) return null;
+    const number = Number(text);
+    if (!Number.isSafeInteger(number)) return null;
+    if (min !== undefined && number < min) return null;
+    if (max !== undefined && number > max) return null;
+    return number;
+  };
+
   return (
     <input
       {...props}
       type="number"
-      defaultValue={defaultValue}
+      min={min}
+      max={max}
+      value={draft ?? String(value)}
       onChange={event => {
-        const parsed = parseInt(event.currentTarget.value, 10);
-        if (Number.isSafeInteger(parsed)) onValueChange?.(parsed);
+        const text = event.currentTarget.value;
+        const integer = parseInteger(text);
+        if (integer !== null && onChange) {
+          setDraft(null);
+          onChange(integer);
+        } else {
+          setDraft(text);
+        }
       }}
       onBlur={event => {
-        const parsed = parseInt(event.currentTarget.value, 10);
-        const settled = Number.isSafeInteger(parsed) ? parsed : 0;
-        event.currentTarget.value = String(settled);
-        onValueChange?.(settled);
-        onCommit?.(settled);
+        const integer = parseInteger(event.currentTarget.value);
+        setDraft(null);
+        if (integer !== null) {
+          onChange?.(integer);
+          onCommit?.(integer);
+        }
+        onBlur?.(event);
       }}
     />
   );
