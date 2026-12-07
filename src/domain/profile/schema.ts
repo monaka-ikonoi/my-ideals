@@ -41,10 +41,16 @@ const RecordFieldCommon = {
 };
 
 // `root` describes a preset layout and is never user-authored.
-export const RecordFieldSchema = z.discriminatedUnion('type', [
-  z.object({ ...RecordFieldCommon, type: z.literal('boolean'), default: z.boolean() }),
-  z.object({ ...RecordFieldCommon, type: z.literal('number'), default: z.int() }),
-]);
+export const RecordFieldSchema = z
+  .discriminatedUnion('type', [
+    z.object({ ...RecordFieldCommon, type: z.literal('boolean'), default: z.boolean() }),
+    z.object({ ...RecordFieldCommon, type: z.literal('number'), default: z.int() }),
+  ])
+  .transform(({ primary, ...field }) => ({
+    // clear `primary: false`
+    ...field,
+    ...(primary && { primary: true }),
+  }));
 
 export const RecordFieldsSchema = z
   .array(RecordFieldSchema)

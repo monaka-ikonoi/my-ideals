@@ -98,7 +98,4 @@ export const validateRecordFieldDrafts = (drafts: DraftField[]): boolean =>
   RecordFieldsSchema.safeParse(drafts).success;
 
 export const parseRecordFieldDrafts = (drafts: DraftField[]): RecordField[] =>
-  RecordFieldsSchema.parse(drafts).map(({ primary, ...field }) => ({
-    ...field,
-    ...(primary && { primary: true }),
-  }));
+  RecordFieldsSchema.parse(drafts);
