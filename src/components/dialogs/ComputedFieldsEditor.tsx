@@ -1,7 +1,8 @@
-import { useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { ParseKeysWithoutVariables } from 'i18next';
 import { PlusIcon } from '@heroicons/react/24/outline';
-import { RECORD_FIELDS_MAX } from '@/domain/profile';
+import { RECORD_FIELDS_MAX, type TransformDefinition } from '@/domain/profile';
 import { newComputedFieldDraftEntry, type DraftComputedField } from './ComputedFieldDrafts';
 import { FieldCardActions, FieldIdentityInputs } from './FieldEditorControls';
 import type { DraftField } from './RecordFieldDrafts';
@@ -10,6 +11,30 @@ import { IntegerInput } from '../ui/IntegerInput';
 
 const labelClass = 'block text-xs font-medium text-gray-500';
 const errorClass = 'mt-1 text-xs break-words text-red-500';
+
+type TransformOption = {
+  id: string;
+  label: ParseKeysWithoutVariables;
+  value: TransformDefinition;
+  match: (transform: TransformDefinition) => boolean;
+};
+
+const transformOptions: TransformOption[] = [
+  {
+    id: 'compRemainder:all',
+    label: 'dialog.computed-fields.keep-all',
+    value: { operation: 'compRemainder' },
+    match: transform =>
+      transform.operation === 'compRemainder' && transform.keepComps === undefined,
+  },
+  {
+    id: 'compRemainder:limit',
+    label: 'dialog.computed-fields.keep-limit',
+    value: { operation: 'compRemainder', keepComps: 1 },
+    match: transform =>
+      transform.operation === 'compRemainder' && transform.keepComps !== undefined,
+  },
+];
 
 type ComputedFieldCardProps = {
   draft: DraftComputedField;
@@ -35,9 +60,7 @@ function ComputedFieldCard({
   const { t } = useTranslation();
 
   const { transform } = draft;
-  const keepComps = transform.operation === 'compRemainder' ? transform.keepComps : undefined;
-  const keepCompsMode = keepComps === undefined ? 'all' : 'limit';
-  const lastKeepComps = useRef(1);
+  const selectedTransform = transformOptions.find(option => option.match(transform));
   const invalidSource = !sourceOptions.some(option => option.value === draft.sourceKey);
 
   return (
@@ -55,35 +78,25 @@ function ComputedFieldCard({
         />
         {invalidSource && <p className={errorClass}>{t('dialog.computed-fields.error-source')}</p>}
       </div>
-      {transform.operation === 'compRemainder' && (
-        <div role="group" className="w-40 max-w-full">
-          <span className={labelClass}>{t('dialog.computed-fields.transform')}</span>
-          <DropdownSelect<typeof keepCompsMode>
-            className="mt-1"
-            options={[
-              { value: 'all', label: t('dialog.computed-fields.keep-all') },
-              { value: 'limit', label: t('dialog.computed-fields.keep-limit') },
-            ]}
-            value={keepCompsMode}
-            onChange={mode => {
-              if (keepComps !== undefined) lastKeepComps.current = keepComps;
-              onChange({
-                transform: {
-                  operation: transform.operation,
-                  ...(mode === 'limit' && { keepComps: lastKeepComps.current }),
-                },
-              });
-            }}
-          />
-        </div>
-      )}
-      {transform.operation === 'compRemainder' && keepComps !== undefined && (
+      <div role="group" className="w-40 max-w-full">
+        <span className={labelClass}>{t('dialog.computed-fields.transform')}</span>
+        <DropdownSelect
+          className="mt-1"
+          options={transformOptions.map(({ id, label }) => ({ value: id, label: t(label) }))}
+          value={selectedTransform!.id}
+          placeholder={t('dialog.computed-fields.transform')}
+          onChange={id =>
+            onChange({ transform: transformOptions.find(option => option.id === id)!.value })
+          }
+        />
+      </div>
+      {transform.operation === 'compRemainder' && transform.keepComps !== undefined && (
         <div className="w-14">
           <label className={labelClass}>{t('dialog.computed-fields.maximum-comps')}</label>
           <IntegerInput
             min={0}
             step={1}
-            defaultValue={keepComps}
+            defaultValue={transform.keepComps}
             onValueChange={limit => onChange({ transform: { ...transform, keepComps: limit } })}
             className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-center text-sm
               focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
