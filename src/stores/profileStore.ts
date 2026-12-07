@@ -1,8 +1,7 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { immer } from 'zustand/middleware/immer';
-import { produce } from 'immer';
-import { debounce } from 'lodash-es';
-import type { Profile, RecordField, RecordValue } from '@/domain/profile';
+import { debounce, isEqual } from 'lodash-es';
+import type { ComputedField, Profile, RecordField, RecordValue } from '@/domain/profile';
 import { type Template } from '@/domain/template';
 import { getProfileStorage } from '@/storage/ProfileStorage';
 import { debugLog } from '@/utils/debug';
@@ -28,7 +27,7 @@ export type ProfileState = LoadedProfile & {
   toggleMember: (member: string) => void;
   updateName: (name: string) => void;
   updateTemplateInfo: (url: string, templateId?: string) => void;
-  setMode: (change: RecordModeChange) => void;
+  setMode: (change: RecordModeChange & { computedFields?: ComputedField[] }) => void;
 };
 
 export type ProfileStore = StoreApi<ProfileState>;
@@ -121,20 +120,35 @@ export function createProfileStore(loaded: LoadedProfile): ProfileStore {
           debouncedSave();
         },
 
-        setMode: change => {
+        setMode: ({ computedFields, ...change }) => {
           const { mode } = change;
           const { profile } = get();
-          if (profile.mode !== mode || mode === 'custom') {
-            debugLog.perf.time(`Apply record mode ${mode}`);
-            const nextProfile = produce(profile, draft => {
+          const modeChanged = profile.mode !== mode;
+          const shouldMigrate =
+            modeChanged || (mode === 'custom' && !isEqual(profile.customFields, change.fields));
+          const computedFieldsChanged =
+            mode === 'custom' && computedFields?.length
+              ? !isEqual(profile.computedFields, computedFields)
+              : Object.hasOwn(profile, 'computedFields');
+          if (!shouldMigrate && !computedFieldsChanged) return;
+
+          set(({ profile: draft }) => {
+            if (shouldMigrate) {
+              const label = `Apply record mode ${mode}`;
+              debugLog.perf.time(label);
               applyRecordMode(draft, change);
-              touch(draft);
-            });
-            set({ profile: nextProfile });
-            debugLog.perf.timeEnd(`Apply record mode ${mode}`);
-            debugLog.store.log(`Profile ${profile.id} record mode set to ${mode}`);
-          }
-          if (profile.mode !== mode) {
+              debugLog.perf.timeEnd(label);
+              debugLog.store.log(`Profile ${profile.id} record mode set to ${mode}`);
+            }
+            if (mode === 'custom' && computedFields?.length) {
+              draft.computedFields = computedFields;
+            } else {
+              delete draft.computedFields;
+            }
+            touch(draft);
+          });
+
+          if (modeChanged) {
             useSettingsStore.getState().clearProfileOptions(profile.id);
           }
           debouncedSave();

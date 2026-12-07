@@ -2,7 +2,6 @@ import {
   buildRecordFields,
   getPrimaryField,
   getRootField,
-  type ComputedField,
   type Profile,
   type RecordField,
 } from '@/domain/profile';
@@ -17,7 +16,6 @@ export type RecordModeChange =
   | {
       mode: 'custom';
       fields: RecordField[];
-      computedFields?: ComputedField[];
       splitCount?: { wantedFieldId: string };
     };
 
@@ -83,18 +81,7 @@ export function applyRecordMode(profile: Profile, change: RecordModeChange) {
   profile.mode = mode;
   if (mode === 'custom') {
     profile.customFields = change.fields;
-    if (change.computedFields !== undefined) {
-      profile.computedFields = change.computedFields;
-    } else if (profile.computedFields?.length) {
-      // Computed fields stay bound to their source IDs across record migrations.
-      const fieldIds = new Set(toFields.map(field => field.id));
-      profile.computedFields = profile.computedFields.filter(field => fieldIds.has(field.source));
-    }
-    if (profile.computedFields?.length === 0) {
-      delete profile.computedFields;
-    }
   } else {
     delete profile.customFields;
-    delete profile.computedFields;
   }
 }
