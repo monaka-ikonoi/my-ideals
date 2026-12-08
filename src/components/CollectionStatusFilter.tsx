@@ -25,7 +25,7 @@ export function CustomFilterButton() {
       className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium
         transition-colors ${
           activeCount > 0
-            ? 'bg-blue-50 text-blue-600 hover:bg-blue-100'
+            ? 'bg-blue-100 text-blue-600 hover:bg-blue-100'
             : 'bg-gray-100 text-gray-500 hover:text-gray-700'
         }`}
     >
@@ -77,7 +77,7 @@ export function CollectionStatusFilter() {
   };
 
   return (
-    <div className="inline-flex shrink-0 rounded-lg bg-gray-100 p-1 text-sm">
+    <div className="inline-flex shrink-0 overflow-hidden rounded-lg bg-gray-100 text-sm">
       {FilterStatuses.filter(
         status => mode === 'count' || (status !== 'wanted' && status !== 'custom')
       ).map(status => (
@@ -86,10 +86,10 @@ export function CollectionStatusFilter() {
           type="button"
           onClick={() => select(status)}
           aria-pressed={selected === status}
-          className={`rounded-md px-2 py-1 font-medium whitespace-nowrap transition-colors sm:px-3
+          className={`p-2 font-medium whitespace-nowrap -outline-offset-2 transition-colors sm:px-3
           ${
             selected === status
-              ? 'bg-white text-gray-900 shadow-sm'
+              ? 'bg-blue-100 text-blue-600 hover:bg-blue-100'
               : 'text-gray-500 hover:text-gray-700'
           }`}
         >
