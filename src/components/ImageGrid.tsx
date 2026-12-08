@@ -94,9 +94,9 @@ export const ImageGrid = memo(function ImageGrid(props: ImageGridProps) {
                 props.mode === 'export'
                   ? {
                       mode: props.mode,
-                      isToggled: props.selectedFieldViews.some(view =>
-                        Boolean(readFieldView(view, context, item))
-                      ),
+                      isToggled:
+                        props.selectedFieldViews.length === 0 ||
+                        props.selectedFieldViews.some(view => readFieldView(view, context, item)),
                     }
                   : { mode: props.mode };
 
