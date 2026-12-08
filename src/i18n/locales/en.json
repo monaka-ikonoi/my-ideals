@@ -155,11 +155,6 @@
       "title": "Edit Template URL",
       "allow-id-mismatch": "Allow template ID mismatch"
     },
-    "collection-image-preview": {
-      "title": "Image Ready",
-      "image-alt": "Export image preview: {{name}}",
-      "hint": "Long-press or right-click the image below to save it"
-    },
     "collection-edit": {
       "title": "Edit \"{{name}}\"",
       "stats": "Total: {{owned}}"

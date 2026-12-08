@@ -155,11 +155,6 @@
       "title": "编辑模板链接",
       "allow-id-mismatch": "允许不一致的模板 ID"
     },
-    "collection-image-preview": {
-      "image-alt": "导出图片预览：{{name}}",
-      "hint": "长按或右键下方图片进行保存",
-      "title": "图片已生成"
-    },
     "collection-edit": {
       "title": "编辑 \"{{name}}\"",
       "stats": "总计：{{owned}} 张"

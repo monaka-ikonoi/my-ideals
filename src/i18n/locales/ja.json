@@ -155,11 +155,6 @@
       "title": "テンプレートURLを編集",
       "allow-id-mismatch": "テンプレートIDの不一致を許可する"
     },
-    "collection-image-preview": {
-      "image-alt": "出力画像プレビュー：{{name}}",
-      "hint": "下の画像を長押しまたは右クリックして保存できます",
-      "title": "画像を作成しました"
-    },
     "collection-edit": {
       "title": "「{{name}}」を編集",
       "stats": "合計：{{owned}} 枚"
