@@ -39,7 +39,7 @@ export function CustomFilterButton() {
 export function CollectionStatusFilter() {
   const { t } = useTranslation();
 
-  const { mode } = useProfileFields();
+  const { mode, fieldViews } = useProfileFields();
   const filter = useProfileSessionStore(state => state.filter);
   const setFilterExpression = useProfileSessionStore(state => state.setFilterExpression);
 
@@ -67,6 +67,8 @@ export function CollectionStatusFilter() {
     FilterStatuses.find(
       status => status !== 'custom' && isEqual(filter, predefinedOptions[status])
     ) ?? 'custom';
+  const customConditionCount =
+    selected === 'custom' ? countFilterConditions(fieldViews, filter) : 0;
 
   const select = (status: FilterStatus) => {
     if (status === 'custom') {
@@ -94,6 +96,9 @@ export function CollectionStatusFilter() {
           }`}
         >
           {t(`collection.filter.status.${status}`)}
+          {status === 'custom' && customConditionCount > 0 && (
+            <span className="tabular-nums">{` (${customConditionCount})`}</span>
+          )}
         </button>
       ))}
     </div>
