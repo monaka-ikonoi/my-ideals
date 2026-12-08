@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react';
 import { type TemplateCollection, type TemplateCollectionItem } from '@/domain/template';
 import { EMPTY_COLLECTION_RECORDS, type RecordFieldView } from '@/domain/profile';
+import { useImageOptions } from '@/contexts/imageOptions';
 import { useActiveProfile } from '@/stores/profileSessionStore';
 import { debugLog } from '@/utils/debug';
 import { type ResolvedLayout } from '@/utils/layoutUtils';
@@ -50,6 +51,8 @@ export const ImageGrid = memo(function ImageGrid(props: ImageGridProps) {
   const { content, layout, mode = 'normal' } = props;
   debugLog.render.log(`ImageGrid: ${content.length} collections`);
 
+  const { dimUntoggled } = useImageOptions();
+
   /* To make rotated item height = (column width) * (h/w), its width need to be height * (h/w).
   /* Column wideth is (100% - gap) / 2.
    */
@@ -95,6 +98,7 @@ export const ImageGrid = memo(function ImageGrid(props: ImageGridProps) {
                   ? {
                       mode: props.mode,
                       isToggled:
+                        !dimUntoggled ||
                         props.selectedFieldViews.length === 0 ||
                         props.selectedFieldViews.some(view => readFieldView(view, context, item)),
                     }

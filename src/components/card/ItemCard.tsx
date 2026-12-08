@@ -6,7 +6,6 @@ import {
   type RecordField,
   type RecordValue,
 } from '@/domain/profile';
-import { useImageOptions } from '@/contexts/imageOptions';
 import { useTemplate } from '@/contexts/template';
 import { useProfileFields } from '@/contexts/profileFields';
 import { getActiveProfile } from '@/stores/profileSessionStore';
@@ -41,7 +40,6 @@ export const ItemCard = memo(function ItemCard(props: ItemCardProps) {
   const { collectionId, item, mode = 'normal', aspectRatio = '7/10', record } = props;
   debugLog.render.log(`ItemCard: ${collectionId} ${item.id}`);
 
-  const imageOptions = useImageOptions();
   const { imageBaseUrl, formatImageUrl } = useTemplate();
   const { mode: recordMode, fields } = useProfileFields();
 
@@ -67,7 +65,6 @@ export const ItemCard = memo(function ItemCard(props: ItemCardProps) {
       : mode === 'edit'
         ? Boolean(primaryValue)
         : fields.some(field => Boolean(readField(record, field)));
-  const dimmed = mode === 'export' && !imageOptions.dimUntoggled ? false : !isToggled;
   const showBadges = mode === 'export' || mode === 'edit';
 
   return (
@@ -81,7 +78,7 @@ export const ItemCard = memo(function ItemCard(props: ItemCardProps) {
         fallbackSrc={imageBaseUrl?.fallback}
         alt={item.name}
         aspectRatio={item.rotated ? aspectRatio.split('/').reverse().join('/') : aspectRatio}
-        dimmed={dimmed}
+        dimmed={!isToggled}
         eager={mode === 'export'}
       >
         {showBadges && <ItemBadgeOverlay item={item} />}
