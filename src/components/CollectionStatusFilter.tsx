@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { FunnelIcon } from '@heroicons/react/24/outline';
 import { countFilterConditions, type FilterExpression } from '@/services/filter';
 import { DEFAULT_FIELD_ID } from '@/domain/profile';
-import { useActiveProfile, useProfileSessionStore } from '@/stores/profileSessionStore';
+import { useProfileSessionStore } from '@/stores/profileSessionStore';
 import { useDialogStore } from '@/stores/dialogStore';
 import { useProfileFields } from '@/contexts/profileFields';
 
@@ -39,7 +39,7 @@ export function CustomFilterButton() {
 export function CollectionStatusFilter() {
   const { t } = useTranslation();
 
-  const mode = useActiveProfile(state => state.profile.mode);
+  const { mode } = useProfileFields();
   const filter = useProfileSessionStore(state => state.filter);
   const setFilterExpression = useProfileSessionStore(state => state.setFilterExpression);
 

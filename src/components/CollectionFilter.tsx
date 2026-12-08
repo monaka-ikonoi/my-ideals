@@ -7,6 +7,7 @@ import { CollectionStatusFilter, CustomFilterButton } from './CollectionStatusFi
 import { MemberSelector } from './MemberSelector';
 import type { TemplateCollection } from '@/domain/template';
 import { useDialogStore } from '@/stores/dialogStore';
+import { useProfileFields } from '@/contexts/profileFields';
 
 type SearchBoxProps = {
   searchQuery: string;
@@ -181,8 +182,8 @@ export function CollectionFilter({
 }: CollectionFilterProps) {
   const { t } = useTranslation();
 
-  const members = useTemplate().members;
-  const mode = useActiveProfile(state => state.profile.mode);
+  const { members } = useTemplate();
+  const { mode } = useProfileFields();
   const selectedMembers = useActiveProfile(state => state.profile.selectedMembers);
   const toggleMember = useActiveProfile(state => state.toggleMember);
 
