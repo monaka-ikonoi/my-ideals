@@ -16,7 +16,6 @@ type DialogState =
     }
   | { type: 'edit-profile-mode' }
   | { type: 'edit-collection-filter' }
-  | { type: 'collection-image-preview'; image: Blob; fileName: string }
   | { type: 'about' }
   | { type: 'install-app-ios' }
   | { type: 'edit-collection'; collectionId: string }
