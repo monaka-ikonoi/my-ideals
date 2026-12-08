@@ -1,4 +1,5 @@
-import { type Profile, type RecordField, EMPTY_COLLECTION_RECORDS } from '@/domain/profile';
+import { type Profile, type RecordField } from '@/domain/profile';
+import { EMPTY_COLLECTION_RECORDS } from '@/domain/profile/collection';
 import { type TemplateCollection } from '@/domain/template';
 import { readField } from '@/utils/recordUtils';
 import { normalizeStatusNumber } from '@/utils/utils';

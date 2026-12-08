@@ -1,5 +1,5 @@
 import { createContext, use } from 'react';
-import { type ProfileCollection, EMPTY_COLLECTION_RECORDS } from '@/domain/profile';
+import { type ProfileCollection, EMPTY_COLLECTION_RECORDS } from '@/domain/profile/collection';
 import { type TemplateCollection } from '@/domain/template';
 
 export type CollectionContextData = {
