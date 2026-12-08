@@ -127,12 +127,6 @@
     "about": {
       "title": "概要"
     },
-    "pwa-update": {
-      "title": "新しいバージョンがあります",
-      "current-version": "現在のバージョン",
-      "new-version": "新しいバージョン",
-      "update": "今すぐ更新"
-    },
     "install-app-ios": {
       "title": "ホーム画面に追加",
       "open-in-safari": "Safariで開く",
@@ -318,6 +312,7 @@
   },
   "toast": {
     "error": "エラー: {{error}}",
+    "app-updated": "{{version}} に更新しました",
     "profile-deleted": "プロファイル「{{name}}」を削除しました",
     "template-link-copied": "テンプレートリンクをコピーしました",
     "profile-created": "プロフィール「{{name}}」を作成しました",

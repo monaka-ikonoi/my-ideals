@@ -5,7 +5,6 @@ import { ProfileImportDialog } from './dialogs/ProfileImportDialog';
 import { ProfileDeleteDialog } from './dialogs/ProfileDeleteDialog';
 import { ProfileEditTemplateUrlDialog } from './dialogs/ProfileEditTemplateUrl';
 import { AboutDialog } from './dialogs/AboutDialog';
-import { PwaUpdateDialog } from './dialogs/PwaUpdateDialog';
 import { IosInstallGuideDialog } from './dialogs/IosInstallGuideDialog';
 
 export function GlobalDialogs() {
@@ -15,7 +14,6 @@ export function GlobalDialogs() {
   return (
     <>
       <DisclaimerDialog />
-      <PwaUpdateDialog />
 
       {activeDialog.type === 'create-profile' && <ProfileCreateDialog onClose={closeDialog} />}
       {activeDialog.type === 'import-profile' && <ProfileImportDialog onClose={closeDialog} />}

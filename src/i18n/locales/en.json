@@ -127,12 +127,6 @@
     "about": {
       "title": "About"
     },
-    "pwa-update": {
-      "title": "New Version Available",
-      "current-version": "Current version",
-      "new-version": "New version",
-      "update": "Update Now"
-    },
     "install-app-ios": {
       "title": "Add to Home Screen",
       "open-in-safari": "Open in Safari",
@@ -318,6 +312,7 @@
   },
   "toast": {
     "error": "Error: {{error}}",
+    "app-updated": "Updated to {{version}}",
     "profile-deleted": "Profile {{name}} deleted",
     "template-link-copied": "Template link copied",
     "profile-created": "Created profile \"{{name}}\"",

@@ -6,10 +6,13 @@ import { GlobalDialogs } from './components/GlobalDialogs';
 import { GlobalToaster } from './components/GlobalToaster';
 import { GlobalBanners } from './components/GlobalBanners';
 import { MainContent } from './components/MainContent';
+import { usePwaUpdate } from './hooks/usePwaUpdate';
 import { DEV_MODE, PREVIEW_DEPLOY } from './utils/appInfo';
 
 export default function App() {
   const { t } = useTranslation();
+
+  usePwaUpdate();
 
   useEffect(() => {
     document.title = `${t('app.name')} - ${t('app.tagline')}`;

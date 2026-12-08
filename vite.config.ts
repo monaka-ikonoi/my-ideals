@@ -66,7 +66,7 @@ export default defineConfig({
     removeSample,
     writeVersion,
     VitePWA({
-      registerType: 'prompt',
+      registerType: 'autoUpdate',
       injectRegister: null,
       manifest: {
         name: 'My Ideals',
