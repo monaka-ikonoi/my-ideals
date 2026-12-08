@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import i18n from '@/i18n';
+import { useDialogStore } from '@/stores/dialogStore';
 import { useProfileSessionStore } from '@/stores/profileSessionStore';
 import { LONG_VERSION } from '@/utils/appInfo';
 import { debugLog } from '@/utils/debug';
@@ -12,22 +13,12 @@ const PWA_ENABLED = import.meta.env.PROD && 'serviceWorker' in navigator;
 
 export function usePwaUpdate() {
   const registrationRef = useRef<ServiceWorkerRegistration | null>(null);
-  const reloadingRef = useRef(false);
+  const [needReload, setNeedReload] = useState(false);
+  const shouldReload = useDialogStore(state => needReload && state.activeDialog.type === null);
 
   useRegisterSW({
-    async onNeedReload() {
-      if (reloadingRef.current) return;
-      reloadingRef.current = true;
-
-      try {
-        await useProfileSessionStore.getState().flush();
-      } catch (error) {
-        reloadingRef.current = false;
-        debugLog.storage.error('Failed to save the active profile before updating', error);
-        return;
-      }
-
-      window.location.reload();
+    onNeedReload() {
+      setNeedReload(true);
     },
     onRegisteredSW(_url, registration) {
       if (!registration) return;
@@ -38,6 +29,33 @@ export function usePwaUpdate() {
       debugLog.network.log('Service worker registration failed', error);
     },
   });
+
+  useEffect(() => {
+    if (!shouldReload) return;
+
+    let cancelled = false;
+
+    async function saveAndReload() {
+      try {
+        await useProfileSessionStore.getState().flush();
+      } catch (error) {
+        if (!cancelled) setNeedReload(false);
+        debugLog.storage.error('Failed to save the active profile before updating', error);
+        return;
+      }
+
+      // Another dialog may have opened while the profile was being saved.
+      if (cancelled || useDialogStore.getState().activeDialog.type !== null) return;
+
+      setNeedReload(false);
+      window.location.reload();
+    }
+
+    void saveAndReload();
+    return () => {
+      cancelled = true;
+    };
+  }, [shouldReload]);
 
   useEffect(() => {
     if (!PWA_ENABLED) return;
