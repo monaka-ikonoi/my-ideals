@@ -1,0 +1,38 @@
+{
+  "magic": "my-ideals-template",
+  "version": 1,
+  "revision": 1,
+  "id": "my-ideals-sample",
+  "name": "My Ideals Sample",
+  "description": "My Ideals の操作を試せるサンプルテンプレートです。\n登場する人物は架空で、画像はAIで生成されています。",
+  "link": "https://github.com/monaka-ikonoi/my-ideals",
+  "imageResourceType": "inline",
+  "layout": { "aspectRatio": "7/10" },
+  "members": [{ "id": "ino-mochiko", "name": "井野 もちこ" }],
+  "collections": [
+    {
+      "id": "2026-special-live",
+      "name": "2026 特別公演",
+      "items": [
+        {
+          "id": "ino-mochiko-hiki",
+          "member": "ino-mochiko",
+          "name": "井野もちこ ヒキ",
+          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/demo/ino-mochiko/sample/ino-mochiko/ino-mochiko-hiki.png"
+        },
+        {
+          "id": "ino-mochiko-chu",
+          "member": "ino-mochiko",
+          "name": "井野もちこ チュウ",
+          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/demo/ino-mochiko/sample/ino-mochiko/ino-mochiko-chu.png"
+        },
+        {
+          "id": "ino-mochiko-yori",
+          "member": "ino-mochiko",
+          "name": "井野もちこ ヨリ",
+          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/demo/ino-mochiko/sample/ino-mochiko/ino-mochiko-yori.png"
+        }
+      ]
+    }
+  ]
+}
