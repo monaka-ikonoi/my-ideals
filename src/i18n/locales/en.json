@@ -196,7 +196,7 @@
       "source": "Source Field",
       "transform": "Transform",
       "keep-all": "Exclude all comps",
-      "keep-limit": "Exclude up to X comps",
+      "keep-limit": "Exclude X comps",
       "maximum-comps": "Limit",
       "error-source": "Source field is required."
     },

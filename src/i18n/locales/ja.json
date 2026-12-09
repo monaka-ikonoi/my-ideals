@@ -195,7 +195,7 @@
       "add": "算出フィールドを追加",
       "source": "参照元",
       "transform": "変換",
-      "keep-all": "すべてのコンプ除く",
+      "keep-all": "すべてコンプ除く",
       "keep-limit": "Xコンプまで除く",
       "maximum-comps": "上限",
       "error-source": "参照元は必須です"
