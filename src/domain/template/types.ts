@@ -7,7 +7,7 @@ export type TemplateLayout = {
 
 export type TemplateCollectionItem = {
   id: string;
-  member: string | string[];
+  member: string[];
   name: string;
   image?: string;
   imageHash?: string;

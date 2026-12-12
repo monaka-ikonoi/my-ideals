@@ -88,8 +88,7 @@ function calculateCompStats(
   const memberMinCounts = new Map<string, number>();
   for (const item of collection.items) {
     const count = Math.max(0, normalizeStatusNumber(field.get(records[item.id])));
-    const members = Array.isArray(item.member) ? item.member : [item.member];
-    for (const member of members) {
+    for (const member of item.member) {
       memberMinCounts.set(member, Math.min(count, memberMinCounts.get(member) ?? Infinity));
     }
   }

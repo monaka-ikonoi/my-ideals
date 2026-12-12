@@ -48,11 +48,7 @@ function useFilteredCollections(
         const items =
           selected.size === 0
             ? collection.items
-            : collection.items.filter(item =>
-                typeof item.member === 'string'
-                  ? selected.has(item.member)
-                  : item.member.some(m => selected.has(m))
-              );
+            : collection.items.filter(item => item.member.some(m => selected.has(m)));
 
         if (items.length === 0) {
           return acc;

@@ -10,10 +10,9 @@ type BuiltTransform =
 function compRemainder(source: RecordField, keepComps = Infinity): FieldViewTransform<number> {
   return (value, item, { collection, records }) => {
     const { perMember } = getCompStats(collection, records, source);
-    const members = Array.isArray(item.member) ? item.member : [item.member];
     // A shared item already counts toward each of its members' Comps.
     let compCount = 0;
-    for (const member of members) compCount = Math.max(compCount, perMember.get(member) ?? 0);
+    for (const member of item.member) compCount = Math.max(compCount, perMember.get(member) ?? 0);
     const reserved = Math.min(compCount, keepComps);
     return Math.max(0, normalizeStatusNumber(value) - reserved);
   };

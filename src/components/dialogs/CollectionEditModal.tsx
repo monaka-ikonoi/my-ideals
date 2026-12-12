@@ -26,16 +26,7 @@ export function CollectionEditModal({ collectionId, onClose }: CollectionEditMod
   const collection = useTemplate().collectionsById.get(collectionId)!;
 
   const availableMembers = useMemo(() => {
-    const members = new Set<string>();
-
-    collection.items.forEach(item => {
-      if (typeof item.member === 'string') {
-        members.add(item.member);
-      } else if (Array.isArray(item.member)) {
-        item.member.forEach(m => members.add(m));
-      }
-    });
-
+    const members = new Set(collection.items.flatMap(item => item.member));
     return allMembers.filter(m => members.has(m.id));
   }, [collection.items, allMembers]);
 
@@ -59,11 +50,7 @@ export function CollectionEditModal({ collectionId, onClose }: CollectionEditMod
 
     return {
       ...collection,
-      items: collection.items.filter(item => {
-        if (typeof item.member === 'string') return item.member === selectedMember;
-        if (Array.isArray(item.member)) return item.member.includes(selectedMember);
-        return false;
-      }),
+      items: collection.items.filter(item => item.member.includes(selectedMember)),
     };
   }, [availableMembers.length, collection, selectedMember]);
 
