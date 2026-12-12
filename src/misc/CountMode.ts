@@ -1,4 +1,4 @@
-import { type RecordField, type RecordFieldView } from '@/domain/profile';
+import type { RecordField, RecordFieldView } from '@/domain/profile';
 import { normalizeStatusNumber } from '@/utils/utils';
 import { type BadgeMap, type BadgeProps } from '@/components/card/BadgeProps';
 
@@ -12,14 +12,16 @@ export const countModeFieldViews = (field: RecordField): RecordFieldView[] => [
     name: COUNT_MODE_OWNED_ID, // placeholder, resolved by i18n
     source: field,
     type: 'number',
-    transform: v => Math.max(normalizeStatusNumber(v), 0),
+    computed: true,
+    read: (item, { records }) => Math.max(normalizeStatusNumber(field.get(records[item.id])), 0),
   },
   {
     id: COUNT_MODE_WANTED_ID,
     name: COUNT_MODE_WANTED_ID,
     source: field,
     type: 'number',
-    transform: v => Math.max(-normalizeStatusNumber(v), 0),
+    computed: true,
+    read: (item, { records }) => Math.max(-normalizeStatusNumber(field.get(records[item.id])), 0),
   },
 ];
 

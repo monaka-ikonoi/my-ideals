@@ -8,7 +8,7 @@ type BuiltTransform =
   | { resultType: 'number'; transformFn: FieldViewTransform<number> };
 
 function compRemainder(source: RecordField, keepComps = Infinity): FieldViewTransform<number> {
-  return (value, { collection, records }, item) => {
+  return (value, item, { collection, records }) => {
     const { perMember } = getCompStats(collection, records, source);
     const members = Array.isArray(item.member) ? item.member : [item.member];
     // A shared item already counts toward each of its members' Comps.

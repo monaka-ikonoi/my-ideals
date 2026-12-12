@@ -1,11 +1,10 @@
 import { memo, useMemo } from 'react';
 import { type TemplateCollection, type TemplateCollectionItem } from '@/domain/template';
-import { EMPTY_COLLECTION_RECORDS, type RecordFieldView } from '@/domain/profile';
+import type { RecordFieldView } from '@/domain/profile';
 import { useImageOptions } from '@/contexts/imageOptions';
 import { useActiveProfile } from '@/stores/profileSessionStore';
 import { debugLog } from '@/utils/debug';
 import { type ResolvedLayout } from '@/utils/layoutUtils';
-import { readFieldView } from '@/utils/recordUtils';
 import {
   CollectionContext,
   buildCollectionContext,
@@ -19,9 +18,7 @@ type CollectionScopeProps = {
 };
 
 function CollectionScope({ collection, children }: CollectionScopeProps) {
-  const records = useActiveProfile(
-    state => state.profile.collections[collection.id] ?? EMPTY_COLLECTION_RECORDS
-  );
+  const records = useActiveProfile(state => state.profile.collections[collection.id]);
   const context = useMemo(() => buildCollectionContext(collection, records), [collection, records]);
 
   return <CollectionContext value={context}>{children(context)}</CollectionContext>;
@@ -100,7 +97,7 @@ export const ImageGrid = memo(function ImageGrid(props: ImageGridProps) {
                       isToggled:
                         !dimUntoggled ||
                         props.selectedFieldViews.length === 0 ||
-                        props.selectedFieldViews.some(view => readFieldView(view, context, item)),
+                        props.selectedFieldViews.some(view => view.read(item, context)),
                     }
                   : { mode: props.mode };
 

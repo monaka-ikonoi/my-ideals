@@ -2,7 +2,6 @@ import type { ItemRecord, RecordField, RecordFieldView, RecordValue } from '@/do
 import type { TemplateCollectionItem } from '@/domain/template';
 import { useCollectionContext } from '@/contexts/collection';
 import { useProfileFields } from '@/contexts/profileFields';
-import { readFieldView } from '@/utils/recordUtils';
 import { type ItemCardMode } from './types';
 import { ItemCounter } from './ItemCounter';
 
@@ -95,7 +94,7 @@ function ComputedFieldRows({ views, item, showLabel, mode }: ComputedFieldRowsPr
     <RecordFieldRow
       key={view.id}
       name={view.name}
-      value={readFieldView(view, context, item)}
+      value={view.read(item, context)}
       showLabel={showLabel}
       mode={mode}
       readonly
@@ -115,7 +114,7 @@ export function RecordFieldList({ item, record, mode, onChange }: RecordFieldLis
   const showLabel = recordMode === 'custom';
   const visibleFields = mode === 'edit' ? fields.filter(field => field.primary) : fields;
   const computedFields =
-    recordMode === 'custom' && mode !== 'edit' ? fieldViews.filter(view => view.transform) : [];
+    recordMode === 'custom' && mode !== 'edit' ? fieldViews.filter(view => view.computed) : [];
 
   return (
     <div className="flex flex-col gap-px">

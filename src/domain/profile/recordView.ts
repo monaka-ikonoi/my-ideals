@@ -1,6 +1,6 @@
 import type { CollectionContextData } from '@/contexts/collection';
 import type { TemplateCollectionItem } from '@/domain/template';
-import { type RecordField, type RecordMode, type RecordValue } from './record';
+import type { RecordField, RecordMode, RecordValue } from './record';
 import { countModeFieldViews } from '@/misc/CountMode';
 import { buildTransform } from '@/services/recordTransform';
 
@@ -18,24 +18,24 @@ export type ComputedField = {
 
 const COMPUTED_VIEW_PREFIX = '_computed_';
 
-/**
- * Read-only view; values are stored, written and migrated through the source RecordField.
- * Identity views keep their RecordField ID and have no transform, preserving saved
- * badge and filter keys. Computed views use a prefixed ID without changing the
- * ComputedField configuration. All view IDs are unique within a profile.
- */
 export type FieldViewTransform<T = RecordValue> = (
   value: RecordValue,
-  context: CollectionContextData,
-  item: TemplateCollectionItem
+  item: TemplateCollectionItem,
+  context: CollectionContextData
 ) => T;
 
+/**
+ * A view binds its source field and reads records from the supplied context.
+ * Identity views keep their field IDs for saved badges and filters. Custom computed
+ * views use prefixed IDs without changing the persisted ComputedField configuration.
+ */
 export type RecordFieldView = {
   id: string;
   name: string;
   source: RecordField;
   type: RecordField['type'];
-  transform?: FieldViewTransform;
+  computed: boolean;
+  read: (item: TemplateCollectionItem, context: CollectionContextData) => RecordValue;
 };
 
 export const buildRecordFieldViews = (
@@ -48,26 +48,27 @@ export const buildRecordFieldViews = (
     name: field.name,
     source: field,
     type: field.type,
+    computed: false,
+    read: (item, { records }) => field.get(records[item.id]),
   }));
 
   if (mode === 'count') return [...identityViews, ...countModeFieldViews(fields[0])];
+  if (mode !== 'custom' || !computedFields) return identityViews;
 
-  if (mode === 'custom' && computedFields) {
-    const computedViews = computedFields.reduce<RecordFieldView[]>((result, computedField) => {
-      const sourceField = fields.find(field => field.id === computedField.source);
-      if (!sourceField) return result;
-      const { resultType, transformFn } = buildTransform(sourceField, computedField.transform);
-      result.push({
-        id: `${COMPUTED_VIEW_PREFIX}${computedField.id}`,
-        name: computedField.name,
-        source: sourceField,
-        type: resultType,
-        transform: transformFn,
-      });
-      return result;
-    }, []);
-    return [...identityViews, ...computedViews];
+  const computedViews: RecordFieldView[] = [];
+  for (const field of computedFields) {
+    const sourceView = identityViews.find(view => view.id === field.source);
+    if (!sourceView) continue;
+    const { resultType, transformFn } = buildTransform(sourceView.source, field.transform);
+    computedViews.push({
+      id: `${COMPUTED_VIEW_PREFIX}${field.id}`,
+      name: field.name,
+      source: sourceView.source,
+      type: resultType,
+      computed: true,
+      read: (item, context) => transformFn(sourceView.read(item, context), item, context),
+    });
   }
 
-  return identityViews;
+  return [...identityViews, ...computedViews];
 };

@@ -13,7 +13,6 @@ import {
 import type { CollectionContextData } from '@/contexts/collection';
 import type { RecordFieldView, RecordValue } from '@/domain/profile';
 import type { TemplateCollectionItem } from '@/domain/template';
-import { readFieldView } from '@/utils/recordUtils';
 
 const POSITIONS = [
   'top-left',
@@ -115,7 +114,7 @@ export function getVisibleBadges(
     const config = badges[fieldView.id];
     if (!config) continue;
 
-    const value = readFieldView(fieldView, context, item);
+    const value = fieldView.read(item, context);
     if (!value) continue;
 
     visible.push({ fieldView, value, config });

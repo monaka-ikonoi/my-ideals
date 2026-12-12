@@ -1,7 +1,6 @@
 import type { CollectionContextData } from '@/contexts/collection';
 import type { RecordFieldView } from '@/domain/profile';
 import type { TemplateCollectionItem } from '@/domain/template';
-import { readFieldView } from '@/utils/recordUtils';
 import { normalizeStatusBoolean, normalizeStatusNumber } from '@/utils/utils';
 
 export const NumberFilterOperators = ['gt', 'gte', 'eq', 'lte', 'lt'] as const;
@@ -46,11 +45,10 @@ const buildConditionPredicate = (
   condition: FieldCondition
 ): RecordPredicate =>
   condition.type === 'boolean'
-    ? (context, item) =>
-        normalizeStatusBoolean(readFieldView(fieldView, context, item)) === condition.value
+    ? (context, item) => normalizeStatusBoolean(fieldView.read(item, context)) === condition.value
     : (context, item) =>
         compareNumber(
-          normalizeStatusNumber(readFieldView(fieldView, context, item)),
+          normalizeStatusNumber(fieldView.read(item, context)),
           condition.op,
           condition.value
         );

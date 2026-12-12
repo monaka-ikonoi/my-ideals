@@ -14,7 +14,6 @@ import { useTemplate } from '@/contexts/template';
 import { useActiveProfile } from '@/stores/profileSessionStore';
 import { useSettingsStore, type ProfileOptions } from '@/stores/settingsStore';
 import { DEFAULT_FIELD_ID } from '@/domain/profile';
-import { readFieldView } from '@/utils/recordUtils';
 import { downloadFile, shareAPISupported, shareFile } from '@/utils/fileUtils';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 import { FullScreenModal } from '../ui/FullScreenModal';
@@ -215,7 +214,7 @@ export function ImageGenerateModal({
         if (!candidate) candidate = { context, item };
 
         if (recordMode === 'standard') {
-          if (readFieldView(selectedFieldViews[0], context, item)) return { context, item };
+          if (selectedFieldViews[0].read(item, context)) return { context, item };
           continue;
         }
 
@@ -449,7 +448,7 @@ export function ImageGenerateModal({
                                 !imageOptions.dimUntoggled ||
                                 selectedFieldViews.length === 0 ||
                                 selectedFieldViews.some(view =>
-                                  readFieldView(view, previewItem.context, previewItem.item)
+                                  view.read(previewItem.item, previewItem.context)
                                 )
                               }
                             />
