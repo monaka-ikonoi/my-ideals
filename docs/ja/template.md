@@ -27,6 +27,8 @@
 
 **テンプレート（Template）** は「あるセットにどんな写真があるか」を記述した JSON ファイルです（例：「2024 年夏コンサートグッズ」）。テンプレートはコミュニティの作成者が管理し、ユーザーはテンプレート URL を貼り付けるだけで自分の**プロファイル（Profile）**を作成し、所持 / 未所持 / 求を 1 件ずつ記録できます。
 
+記録モード、記録フィールド、算出フィールドは各ユーザーがプロファイルで設定します。テンプレートへの追記は不要です。設定の手順は[使い方ガイド](./guide.md)をご覧ください。
+
 階層関係は次のとおりです：
 
 ```
@@ -87,7 +89,7 @@ Profile（プロファイル。ユーザーごとに非公開）
           "id": "nanaka-hiki",
           "member": "noguchi-nanaka",
           "name": "野口菜々風 ヒキ",
-          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/public/sample/sample-image.webp"
+          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/sample/sample-image.webp"
         }
       ]
     }
@@ -96,6 +98,8 @@ Profile（プロファイル。ユーザーごとに非公開）
 ```
 
 この JSON を `.json` ファイルとして保存し、公開ホスティングして（[第 11 節](#11-ホスティングと公開)）、URL をユーザーに渡せば完了です。
+
+> 画像が表示されない場合は、画像の URL が[サンプル](../../sample/template.json)と同じ `https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/sample/sample-image.webp` になっているか確認してください。
 
 ---
 
@@ -122,6 +126,8 @@ Profile（プロファイル。ユーザーごとに非公開）
 - `member.id`：テンプレート全体で一意。
 - `collection.id`：テンプレート全体で一意。
 - `item.id`：**所属コレクション内**で一意であれば十分。別コレクションでは同じ item id を再利用可（例：両方の回に `nanaka-hiki`）で、互いに干渉しません。
+
+コレクション ID が重複した場合や、同一コレクション内に同じ項目 ID がある場合は検証エラーになり、後から出てきた項目が示されます。たとえば、仮に同じ画像を使っていてもヒキとヨリには `nanaka-hiki` と `nanaka-yori` のように別々の ID を付けます。メンバー ID は型と配列が空でないことしか検証されないため、重複や参照先の誤りは作成者が確認してください。
 
 ---
 
@@ -174,7 +180,7 @@ Profile（プロファイル。ユーザーごとに非公開）
 | `id` | `string` | ✅ | — | 項目 ID。**所属コレクション内**で一意。 |
 | `member` | `string \| string[]` | ✅ | — | 所属メンバー。配列なら**1 件以上**（[第 6 節](#6-メンバーと複数メンバー項目)）。 |
 | `name` | `string` | ✅ | — | 項目表示名。 |
-| `image` | `string` | ❌ | — | 画像 URL。`inline` では必須、`baseUrl` では省略可（自動生成）。 |
+| `image` | `string` | ❌ | — | `inline` では画像の完全な URL を指定します。`baseUrl` では省略すると自動生成され、指定するとその画像だけ上書きできます。 |
 | `imageHash` | `string` | ❌ | — | 任意の画像コンテンツハッシュ。16–64 桁の小文字 16 進数で、生成するファイル名に使用。明示的な `image` を優先。 |
 | `rotated` | `boolean` | ❌ | `false` | 横向き（回転）画像かどうか。2 倍幅で表示（[7.3](#73-rotated) 参照）。 |
 
@@ -232,7 +238,7 @@ Profile（プロファイル。ユーザーごとに非公開）
           "id": "nanaka-hiki",
           "member": "noguchi-nanaka",
           "name": "野口菜々風 ヒキ",
-          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/public/sample/sample-image.webp"
+          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/sample/sample-image.webp"
         }
       ]
     }
@@ -288,7 +294,13 @@ https://example.com/equal-me/2026-new-year/nanaka-hiki.8d7e64a32f190bc5.webp
 
 画像は対応するファイル名でアップロードしてください。生成側では、最終的にアップロードするファイルのバイト列から SHA-256 を計算し、先頭 16 桁の 16 進数をコンテンツハッシュとして使えます。クライアントは形式のみ検証し、アルゴリズムは限定しません。同じ内容には同じハッシュを使い、内容が変われば新しいファイル名にします。更新したテンプレートを公開する前に、新しい画像をアップロードしてください。
 
+**旧版との互換性。** ハッシュのない従来のテンプレートも使えます。v1.4.0 は `imageHash` を無視し、ハッシュなしのファイル名にリビジョンのクエリを付けて取得します。旧版にも対応する場合はハッシュなしのファイルも残すか、`image` に直接 URL を指定してください。画像を差し替えても項目 ID は変えないでください。
+
+ファイル名にハッシュがあれば、アプリは保存済みの画像を優先して使います。画像を変更したらハッシュも更新します。ハッシュがなければまずネットワークからの取得を試み、必要に応じて保存済みの画像を使います。どちらも `revision` の変更だけではファイル名は変わりません。
+
 - **`fallback`**：任意。読み込み失敗時に表示。
+- 空でない `image` が優先されます。取得に失敗すると、自動生成した URL には戻らず `fallback` を試し、それも表示できなければ項目名が残ります。
+- スキーマ上、`image` は文字列であればよく、`imageBaseUrl` も省略できます。URL を直接書かない項目がある場合は、有効な基準 URL を必ず用意してください。`root` 末尾のスラッシュは結合時に取り除かれます。
 - **長所**：JSON が最小限、項目は `id` / `member` / `name` のみ。画像を一元管理。
 - **短所**：自動生成する URL には統一した命名が必要。個別の URL は `item.image` で上書き可能。
 
@@ -318,6 +330,7 @@ https://example.com/equal-me/2026-new-year/nanaka-hiki.8d7e64a32f190bc5.webp
 - ユーザーが**メンバー絞り込み**を使うと、項目の `member` が選択メンバーのいずれかを**含む**場合に表示。
 - 集合 / 2 ショット写真を配列で書けば、関連メンバーのどの絞り込みでも表示。
 - `member` の各 id はルート `members[]` に存在する必要があります。
+- ID を 1 つ書いても、要素 1 個の配列で書いても同じ扱いです。ツーショットは写真としては 1 種類ですが、両メンバーのコンプに必要です。各メンバーのコンプ数は、そのコレクションで本人が写る全種類の所持数の最小値です。算出フィールドで共有写真のコンプ分を引く際は、該当メンバーのうち最大のコンプ数を使い、ユーザー指定の上限があればその範囲に収めます。
 
 ---
 
@@ -349,6 +362,8 @@ https://example.com/equal-me/2026-new-year/nanaka-hiki.8d7e64a32f190bc5.webp
 - `[4, 7, 9]` → `[4, 7, 9]`。
 
 各値は ≥ 1 の整数。
+
+短い配列のままでも使えます。縦横比と列数は個別に継承されます。たとえばテンプレートが `columns: [3, 5, 10]` でも、コレクションで `[4]` と指定すれば `[4, 8, 12]` になります。画像作成時はセットごとに大画面用の列数を使い、ひとまとめにするとテンプレートのレイアウトを使います。
 
 ### 7.3 `rotated`
 
@@ -385,9 +400,11 @@ https://example.com/equal-me/2026-new-year/nanaka-hiki.8d7e64a32f190bc5.webp
 
 ### 9.2 アプリの更新検知
 
-プロファイルは作成時のテンプレート `revision` を記録。再取得で `revision` がより高いと「更新あり」と判定し、**差分（diff）**を表示：追加 / 削除された項目を示し、削除データを残すか整理するか選べます。
+プロファイルを開くたびにテンプレートを取得し、`revision` が**異なれば**同期します。番号が下がっても同期するので、公開時は `1` から始めて毎回増やしてください。プロファイル側の `0` は初回同期用で、移行と差分の確認を省きます。
 
-> よって：**内容を更新したら必ず `revision` を上げる**、さもないと更新が伝わりません。
+ID の移行後、プロファイルの記録とテンプレートをコレクション ID・項目 ID で照合し、追加・削除された項目を**差分**として表示します。新しい項目にはプロファイルのデフォルト値が入ります。削除分は **「データを保持」** で同じ ID での再掲載に備えて残すか、**「クリーンアップ」** で削除できます。名前や画像の変更だけでは項目の差分は出ません。
+
+> **内容を変更したら必ず `revision` を上げてください。** 同じ番号のままだと、新しい JSON が読み込まれてもプロファイルの項目は同期されません。
 
 ### 9.3 `id` の安定性とマイグレーション
 
@@ -411,7 +428,7 @@ https://example.com/equal-me/2026-new-year/nanaka-hiki.8d7e64a32f190bc5.webp
 }
 ```
 
-意味：プロファイルの revision が 5 未満なら、全 id（選択メンバー、コレクション key、項目 key）内の `nanaka` を `noguchi-nanaka` に置換。
+たとえば、前回同期した revision が 1〜4 のプロファイルを 5 に更新すると、選択メンバーの ID、コレクションと項目のキーに含まれる `nanaka` がすべて `noguchi-nanaka` に置き換わります。
 
 注意：
 
@@ -419,6 +436,7 @@ https://example.com/equal-me/2026-new-year/nanaka-hiki.8d7e64a32f190bc5.webp
 - アプリは `revision` がプロファイルの現値**より大きい**ルールのみ、昇順で適用。
 - `replace-in-id` は**部分文字列**置換。`from` は十分に具体的にし、無関係な id を巻き込まない（例：`from: "a"` は `a` を含む全 id を置換）。
 - **ルートの `id` はマイグレーションで変更不可**——常に同一に保つ。さもないと `id-mismatch` で更新不可。
+- 更新を何回か飛ばした人のために過去のルールを残し、将来のリビジョン用のルールは先に公開しないでください。バックアップを使って置換を試しましょう。上の例では既存の `noguchi-nanaka` も `noguchi-noguchi-nanaka` になります。移行後のコレクション ID と項目 ID の組み合わせが重なると、一方の記録が上書きされるおそれがあります。
 
 ---
 
@@ -453,6 +471,7 @@ https://raw.githubusercontent.com/<user>/<repo>/refs/heads/main/template.json
 - ブラウザから**クロスオリジン**で直接取得可能であること。GitHub raw や多くのストレージ / CDN は既定で満たします。
 - **生の JSON**（`Content-Type` が JSON か plain text）を返すこと。HTML ページは不可。
 - アプリはリダイレクトに追従（`redirect: follow`）しますが、最終 URL の提供を推奨。
+- 写真と `fallback` の配布元でもクロスオリジンの取得を許可し、一覧と「画像を作成」の両方で表示を確認します。テンプレート URL がリダイレクトされると、プロファイルに転送先が保存されることがあります。転送先も長く使える URL にしてください。
 
 ### 11.3 更新の公開
 
@@ -461,13 +480,13 @@ https://raw.githubusercontent.com/<user>/<repo>/refs/heads/main/template.json
 3. `id` 改名があれば `migrations` を追加。
 4. 同じ URL に上書き。
 
-次回起動時、アプリが高い `revision` を検知し更新を促します。
+次にプロファイルを開くと、アプリが高い `revision` を検知します。差分のダイアログが出るのは項目の追加や削除があるときだけです。
 
 ---
 
 ## 12. 検証ルールとよくあるエラー
 
-アプリはテンプレートを厳格に検証し、不一致は**読み込み失敗**になります。代表的な制約と修正：
+スキーマの検証に通らないテンプレートは**読み込みに失敗します**。検証に通っても、画像の表示やメンバーの割り当てはテスト用のプロファイルで確認してください。
 
 | 症状 / エラー | 原因 | 修正 |
 | --- | --- | --- |
@@ -479,12 +498,14 @@ https://raw.githubusercontent.com/<user>/<repo>/refs/heads/main/template.json
 | `columns` エラー | 1 未満や 3 超 | 各 ≥ 1、最大 3 |
 | `searchTerms` エラー | 空配列や空文字 | 1 件以上で空無し、不要なら削除 |
 | `member` エラー | 空配列 | 単一 `string` か 1 件以上の `string[]` |
+| `Duplicate id: …` | コレクション ID の重複、または同じコレクション内で項目 ID が重複 | 元の項目やコレクションはそのままにし、追加分に別の ID を割り当てる |
 | `imageHash` 無効 | 桁数や文字種が不正 | 16–64 桁の小文字 16 進数にするか、フィールドを省略 |
+| `image` を指定してもハッシュの検証エラーが出る | `imageHash` は指定すれば必ず検証される | 正しいハッシュに直すか、その項目の `imageHash` を省く |
 | `baseUrl` で画像なし | 構造 / 命名不一致 | `root/コレクションid/項目id.imageHash.format` で配置。ハッシュがなければ `項目id.format` |
 | 更新時 `id-mismatch` | ルート `id` 変更 | 元の `id` に戻す。ルート id は不変 |
 | 更新後データ消失 | `collection.id` / `item.id` 改名で移行なし | `replace-in-id` を追加 |
 
-> 失敗時は `field.path: message` 形式のヒントが出るので、該当フィールドを特定できます。
+> 検証メッセージに添えられたパスを確認します。たとえば `collections[1].items[2].id` は 2 番目のコレクションの 3 番目の項目の ID です。
 
 ---
 
@@ -504,11 +525,12 @@ https://raw.githubusercontent.com/<user>/<repo>/refs/heads/main/template.json
 
 - `magic: z.literal('my-ideals-template')`、`version: z.literal(1)`、`revision: z.int()`。
 - `link` / `imageBaseUrl.root` / `imageBaseUrl.fallback` は `z.url()`。
-- `aspectRatio` は文字列正規表現 `^[1-9]\d*\/[1-9]\d*$`、または旧 `[int, int>=1]` タプルを `transform` で `"x/y"` に。
+- `aspectRatio` は正規表現 `^[1-9]\d*\/[1-9]\d*$` に一致する文字列か、旧形式の `[int, int>=1]` タプルを受け付けます。後者は `"x/y"` に変換されます。
 - `columns` は `[int>=1, (int>=1)?, (int>=1)?]` タプル。
 - `searchTerms` は `z.array(z.string().min(1)).min(1).optional()`。
-- `item.member` は `z.string().or(z.array(z.string()).min(1))`。
+- `item.member` は文字列か、1 要素以上の文字列配列です。読み込み後はどちらも `string[]` になります。
 - `item.imageHash` は省略可。指定時は `^[a-f0-9]{16,64}$` に一致すること。
+- `collections` と各コレクションの `items` は別々に ID の重複を検証します。
 
 ### 13.2 画像 URL の構築
 
@@ -526,29 +548,31 @@ https://raw.githubusercontent.com/<user>/<repo>/refs/heads/main/template.json
 [`src/utils/layoutUtils.ts`](../../src/utils/layoutUtils.ts)：
 
 - `resolveAspectRatio`：`collection.layout` → `template.layout` → 既定 `"7/10"`。
-- `resolveColumns`：`base = columns[0] ?? 3`、`[base, columns[1] ?? base*2, columns[2] ?? base*3]` を返すため既定 `[3, 6, 9]`。
+- `resolveColumns` はコレクション、テンプレート、既定値 `[3, 6, 9]` の順に列数を参照します。指定された列数は読み込み時に `base = columns[0]` として `[base, columns[1] ?? base*2, columns[2] ?? base*3]` に補完されます。
 - `indexByWidth`：`≥1536 → 2 (2xl)`、`≥768 → 1 (md)`、それ以外 `0 (xs)`。
 
 ### 13.4 マイグレーション機構
 
-[`src/utils/templateMigration.ts`](../../src/utils/templateMigration.ts) の `applyTemplateMigrations`：
+[`src/services/templateMigration.ts`](../../src/services/templateMigration.ts) の `applyTemplateMigrations`：
 
-- `template.migrations` あり、`profile.revision < template.revision`、`profile.revision !== 0` の時のみ実行。
-- `revision > profile.revision` のルールを昇順で適用。
+- `template.migrations` あり、`profile.template.revision < template.revision`、`profile.template.revision !== 0` の時のみ実行。
+- `revision > profile.template.revision` のルールを昇順で適用。
 - `replace-in-id` は `profile.selectedMembers` と `profile.collections` のコレクション key / 項目 key に `replaceAll(from, to)`。
 
 ### 13.5 取得と検証
 
-[`src/utils/fetchTemplate.ts`](../../src/utils/fetchTemplate.ts) の `fetchTemplate`、4 つのエラー型：
+[`src/services/fetchTemplate.ts`](../../src/services/fetchTemplate.ts) の `fetchTemplate`、4 つのエラー型：
 
 - `network`：ネットワーク障害。
 - `http`：2xx 以外。
-- `parse`：JSON 解析 or Zod 検証失敗（各 issue を `path: message`）。
+- `parse`：JSON の構文エラーまたはスキーマ検証エラー。検証エラーには項目のパスが付きます。
 - `id-mismatch`：更新時、取得 `template.id` が紐づけ id と不一致。
 
 ### 13.6 Profile との関係
 
-プロファイル構造は [`src/domain/profile`](../../src/domain/profile)。`collections[collectionId][itemId] = 状態` 形式で記録（標準モードは `boolean`、複数モードは `number`）、`template.{ id, link, revision }` でテンプレートに紐づき。サンプル [`public/sample/profile.json`](../../public/sample/profile.json)。
+プロファイルの構造は [`src/domain/profile`](../../src/domain/profile) を参照してください。テンプレートとの対応は `template.{ id, link, revision }` で記録します。`collections[collectionId][itemId]` の値は、通常モードでは `boolean`、計数モードでは整数（`number`）、カスタムモードでは記録フィールドの ID をキーとするオブジェクトです。[従来のサンプル](../../sample/profile.json)と[カスタムモードのサンプル](../../sample/profile-custom.json)を比較してみてください。
+
+プロファイルをインポートするときも、ブラウザに保存したプロファイルを読み込むときも、解析時にバージョン 1 から 2 へ自動的に変換されます。テンプレートの `version` は `1` のままです。算出フィールドの値は記録フィールドから再計算されます。コレクションや項目の ID を移行すると記録全体が移り、フィールドの ID は変わりません。
 
 ---
 
@@ -556,7 +580,7 @@ https://raw.githubusercontent.com/<user>/<repo>/refs/heads/main/template.json
 
 リポジトリには実用サンプルが 1 つあります。出発点にどうぞ：
 
-- **`inline` モード**：[`public/sample/template.json`](../../public/sample/template.json) —— 単一・複数メンバー（2 ショット）項目を含む。
+- **`inline` モード**：[`sample/template.json`](../../sample/template.json) —— 単一・複数メンバー（2 ショット）項目を含む。
 
 `baseUrl` モードは下記 14.2 の構成例を参照。
 
@@ -587,13 +611,13 @@ https://raw.githubusercontent.com/<user>/<repo>/refs/heads/main/template.json
           "id": "nanaka-hiki",
           "member": "noguchi-nanaka",
           "name": "野口菜々風 ヒキ",
-          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/public/sample/sample-image.webp"
+          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/sample/sample-image.webp"
         },
         {
           "id": "nanaka-moeko",
           "member": ["noguchi-nanaka", "yamamoto-moeko"],
           "name": "野口菜々風 x 山本萌子",
-          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/public/sample/sample-image.webp"
+          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/sample/sample-image.webp"
         }
       ]
     }

@@ -27,6 +27,8 @@
 
 **模板（Template）** 是一份描述「某个系列里有哪些照片」的 JSON 文件，例如「2024 夏季演唱会周边」。模板由社区作者维护，用户只需粘贴模板的 URL，就能基于它创建自己的**档案（Profile）**，逐项记录自己持有 / 未持有 / 求收的状态。
 
+记录模式、记录字段和计算字段由用户在自己的档案中设置，无需写入模板。具体用法见[使用指南](./guide.md)。
+
 层级关系如下：
 
 ```
@@ -87,7 +89,7 @@ App 拉取并校验模板 → 用户开始记录收藏
           "id": "nanaka-hiki",
           "member": "noguchi-nanaka",
           "name": "野口菜々風 ヒキ",
-          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/public/sample/sample-image.webp"
+          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/sample/sample-image.webp"
         }
       ]
     }
@@ -96,6 +98,8 @@ App 拉取并校验模板 → 用户开始记录收藏
 ```
 
 把这段 JSON 保存为 `.json` 文件、托管到公网（见[第 11 节](#11-托管与发布)），再把 URL 交给用户即可。
+
+> 如果示例图片无法加载，请检查图片地址是否与[仓库样例](../../sample/template.json)中的直链 `https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/sample/sample-image.webp` 一致。
 
 ---
 
@@ -122,6 +126,8 @@ App 拉取并校验模板 → 用户开始记录收藏
 - `member.id`：在整个模板内唯一。
 - `collection.id`：在整个模板内唯一。
 - `item.id`：只需在**所属合集内**唯一。不同合集可以使用相同的 item id（例如两期都有 `nanaka-hiki`），互不影响。
+
+合集 ID 重复，或同一合集里有重复的条目 ID，都会导致校验失败。报错会指向后出现的那一项。例如，远景和近景即使暂时共用一张示例图，也应分别用 `nanaka-hiki` 和 `nanaka-yori`。请自行核对成员 ID 是否唯一、条目引用的成员是否存在。校验器只检查成员 ID 的类型及成员数组是否非空。
 
 ---
 
@@ -174,7 +180,7 @@ App 拉取并校验模板 → 用户开始记录收藏
 | `id` | `string` | ✅ | — | 条目标识，**所属合集内**唯一。 |
 | `member` | `string \| string[]` | ✅ | — | 归属成员。数组时**至少 1 项**（见[第 6 节](#6-成员与多成员条目)）。 |
 | `name` | `string` | ✅ | — | 条目显示名。 |
-| `image` | `string` | ❌ | — | 图片地址。`inline` 模式必填；`baseUrl` 模式可省略（由基址自动拼接）。 |
+| `image` | `string` | ❌ | — | `inline` 模式请填写图片完整地址。`baseUrl` 模式可省略，由应用自动拼接，也可以单独指定某一张的地址。 |
 | `imageHash` | `string` | ❌ | — | 可选的图片内容哈希，16–64 位小写十六进制字符，参与生成图片文件名；显式 `image` 优先。 |
 | `rotated` | `boolean` | ❌ | `false` | 是否为横向（旋转）图片，显示时占双倍宽度（见 [7.3](#73-rotated-横向条目)）。 |
 
@@ -232,7 +238,7 @@ App 拉取并校验模板 → 用户开始记录收藏
           "id": "nanaka-hiki",
           "member": "noguchi-nanaka",
           "name": "野口菜々風 ヒキ",
-          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/public/sample/sample-image.webp"
+          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/sample/sample-image.webp"
         }
       ]
     }
@@ -288,7 +294,13 @@ https://example.com/equal-me/2026-new-year/nanaka-hiki.8d7e64a32f190bc5.webp
 
 图片文件须按对应的文件名上传。生成器可对最终上传的文件字节计算 SHA-256，取前 16 位十六进制字符作为内容哈希；客户端只校验哈希格式，不强制算法。内容不变时保持相同哈希，内容变化时生成新文件名。应先上传新图片，再发布更新后的模板。
 
+**兼容旧版。** 原来不带哈希的模板仍可使用。v1.4.0 会忽略 `imageHash`，请求不含哈希的文件名，并附上版本查询参数。如果还要兼容该版本，请同时保留原文件，或在 `image` 里直接指定图片地址。换图时请保持条目 ID 不变。
+
+文件名带哈希时，应用会优先复用已缓存的图片，换图请换哈希。不带哈希时，应用优先尝试联网获取，必要时可使用缓存。仅修改 `revision` 不会改变这两种文件名。
+
 - **`fallback`**：可选。当某张图加载失败时，显示该占位图。
+- 非空的 `image` 优先。加载失败时会尝试 `fallback`，不会再试自动拼接的地址。都无法加载时显示条目名。
+- 校验器只要求 `image` 是字符串，也允许省略 `imageBaseUrl`。如果有条目没写图片地址，请务必配置有效的基址。拼接时会去掉 `root` 末尾的斜杠。
 - **优点**：JSON 极简，条目只需 `id` / `member` / `name`；图片统一管理。
 - **缺点**：自动生成的 URL 要求统一命名；单个条目可用 `item.image` 覆盖。
 
@@ -318,6 +330,7 @@ https://example.com/equal-me/2026-new-year/nanaka-hiki.8d7e64a32f190bc5.webp
 - 用户在 App 里使用**成员筛选**时，只要条目的 `member` **包含**所选成员中的任意一个，该条目就会显示。
 - 因此合影 / 双人照写成数组后，在任一相关成员的筛选下都能出现。
 - `member` 里的每个 id 都必须能在根 `members[]` 中找到对应项。
+- 写一个 ID 或只含这个 ID 的数组，效果相同。合照只算一款，但每位相关成员要成套都需要这张合照。同一合集里，某位成员各款的持有量取最小值，就是该成员的套数。计算字段从合照中扣除成套时，取相关成员套数中的最大值，另受用户设置的上限限制。
 
 ---
 
@@ -349,6 +362,8 @@ https://example.com/equal-me/2026-new-year/nanaka-hiki.8d7e64a32f190bc5.webp
 - 写 `[4, 7, 9]` → 即 `[4, 7, 9]`。
 
 每个值都必须是 ≥ 1 的整数。
+
+旧模板的简写仍然有效。宽高比和列数分别继承。例如模板设 `columns: [3, 5, 10]`，合集只写 `[4]`，该合集会用 `[4, 8, 12]`。生成图片时，按合集分组会取各合集的大屏列数，取消分组后统一用模板布局。
 
 ### 7.3 `rotated` （横向条目）
 
@@ -385,9 +400,11 @@ https://example.com/equal-me/2026-new-year/nanaka-hiki.8d7e64a32f190bc5.webp
 
 ### 9.2 App 如何检测更新
 
-档案里记录了创建时模板的 `revision`。当 App 重新拉取模板，发现模板的 `revision` 比档案记录的更高时，就判定「有更新」，并向用户展示**模板差异（diff）**：哪些条目新增、哪些被移除，让用户选择保留或清理已移除条目对应的数据。
+每次打开档案时，应用都会重新获取模板。只要 `revision` **不同**就会同步，即使版本号变小也一样。发布时请从 `1` 开始逐次递增。档案里的 `0` 用于首次同步，此时会跳过迁移和差异对比。
 
-> 因此：**只要更新了内容，务必递增 `revision`**，否则用户端不会感知到更新。
+应用先按迁移规则处理 ID，再逐个比对档案与模板的合集 ID、条目 ID，列出**模板差异**。新增条目使用档案的默认值。遇到移除项，选 **“保留数据”** 可以留存记录，日后用相同 ID 加回时仍可沿用。选 **“清理”** 会删除对应记录。只改名称或图片不会产生条目差异。
+
+> **只要更新了内容，务必递增 `revision`。** 如果沿用原版本号，即使加载了新 JSON，档案中的条目记录也不会同步更新。
 
 ### 9.3 `id` 稳定性与迁移
 
@@ -411,7 +428,7 @@ https://example.com/equal-me/2026-new-year/nanaka-hiki.8d7e64a32f190bc5.webp
 }
 ```
 
-含义：当用户档案的 revision 低于 5 时，App 会把其数据中所有 id（包括已选成员、合集 key、条目 key）里出现的 `nanaka` 替换为 `noguchi-nanaka`。
+例如，档案上次同步的 revision 是 1～4 中的任意一个，升级到 5 时，应用会将已选成员 ID、合集键名和条目键名里所有的 `nanaka` 替换为 `noguchi-nanaka`。
 
 注意要点：
 
@@ -419,6 +436,7 @@ https://example.com/equal-me/2026-new-year/nanaka-hiki.8d7e64a32f190bc5.webp
 - App 只会应用 `revision` **大于**用户当前档案 revision 的规则，并按 revision 从小到大依次应用。
 - `replace-in-id` 是**子串替换**，请确保 `from` 足够精确，避免误伤其他 id（例如 `from: "a"` 会替换所有含 `a` 的 id）。
 - **根模板 `id` 不能用迁移改**——它必须始终保持不变，否则会触发 `id-mismatch`，用户无法更新。
+- 为了让跳过几个版本的用户也能迁移，请保留历史规则，不要提前写入未来版本的规则。用备份试一次替换。比如上例会把已有的 `noguchi-nanaka` 也改成 `noguchi-noguchi-nanaka`。若两条记录改完后的合集 ID 和条目 ID 都相同，一条记录可能覆盖另一条。
 
 ---
 
@@ -453,6 +471,7 @@ https://raw.githubusercontent.com/<用户名>/<仓库>/refs/heads/main/template.
 - 该 URL 必须能被浏览器**跨域**直接请求（响应需允许跨域访问）。GitHub raw、多数对象存储 / CDN 默认满足。
 - 确保返回的是**原始 JSON**（`Content-Type` 为 JSON 或纯文本），而不是 HTML 包装页面。
 - App 会跟随重定向（`redirect: follow`），但仍建议直接提供最终地址。
+- 照片和 `fallback` 所在的服务器也要允许跨域请求。请同时检查列表和“生成图片”的效果。若模板链接发生重定向，档案可能会保存跳转后的地址，请确保最终地址长期有效。
 
 ### 11.3 发布更新
 
@@ -461,13 +480,13 @@ https://raw.githubusercontent.com/<用户名>/<仓库>/refs/heads/main/template.
 3. 如有 `id` 改名，补充对应的 `migrations`。
 4. 覆盖发布到同一 URL。
 
-用户下次打开时，App 会检测到更高的 `revision` 并提示更新。
+用户下次打开档案时，应用会检测到更高的 `revision`。只有条目有增减时，才会弹出差异列表。
 
 ---
 
 ## 12. 校验规则与常见错误
 
-App 使用严格的 Schema 校验模板，任何不符都会导致**加载失败**。下面是常见约束与对应修复：
+不符合 Schema 的模板会**加载失败**。通过校验后，也要用测试档案检查图片是否能打开、成员归属是否正确。
 
 | 现象 / 错误 | 原因 | 修复 |
 | --- | --- | --- |
@@ -479,12 +498,14 @@ App 使用严格的 Schema 校验模板，任何不符都会导致**加载失败
 | `columns` 报错 | 含 < 1 的值或超过 3 个元素 | 每个值 ≥ 1，最多 3 个 |
 | `searchTerms` 报错 | 是空数组或含空字符串 | 至少 1 项且每项非空；不需要则删除该字段 |
 | `member` 报错 | 是空数组 | 用单个 `string`，或至少含 1 个 id 的 `string[]` |
+| `Duplicate id: …` | 合集 ID 重复，或同一合集内条目 ID 重复 | 原合集或原条目沿用旧 ID，给新增项分配不同的 ID |
 | `imageHash` 校验失败 | 长度不符或含非小写十六进制字符 | 使用 16–64 位小写十六进制字符，或省略该字段 |
+| 写了 `image` 仍报哈希错误 | 只要提供了 `imageHash` 就会校验 | 修正哈希，或省略该条目的 `imageHash` |
 | `baseUrl` 模式图片不显示 | 目录 / 命名不符拼接规则 | 按 `root/合集id/条目id.imageHash.格式` 存放，无哈希时使用 `条目id.格式` |
 | 更新时 `id-mismatch` | 改动了根 `id` | 恢复原 `id`，根 id 永不可改 |
 | 用户更新后数据「丢失」 | 改了 `collection.id` / `item.id` 但未迁移 | 补 `migrations` 的 `replace-in-id` |
 
-> App 在校验失败时会给出形如 `字段路径: 错误信息` 的提示，可据此定位具体字段。
+> 请对照报错信息中的字段路径定位问题。例如，`collections[1].items[2].id` 指向第二个合集里第三个条目的 ID。
 
 ---
 
@@ -504,11 +525,12 @@ App 使用严格的 Schema 校验模板，任何不符都会导致**加载失败
 
 - `magic: z.literal('my-ideals-template')`、`version: z.literal(1)`、`revision: z.int()`。
 - `link` / `imageBaseUrl.root` / `imageBaseUrl.fallback` 使用 `z.url()`。
-- `aspectRatio` 接受字符串正则 `^[1-9]\d*\/[1-9]\d*$`，或旧的 `[int, int>=1]` 元组并 `transform` 成 `"x/y"`。
+- `aspectRatio` 接受符合正则 `^[1-9]\d*\/[1-9]\d*$` 的字符串，旧写法 `[int, int>=1]` 会转换为 `"x/y"`。
 - `columns` 为 `[int>=1, (int>=1)?, (int>=1)?]` 元组。
 - `searchTerms` 为 `z.array(z.string().min(1)).min(1).optional()`。
-- `item.member` 为 `z.string().or(z.array(z.string()).min(1))`。
+- `item.member` 接受字符串或非空字符串数组，解析后统一为 `string[]`。
 - `item.imageHash` 可省略，填写时须符合 `^[a-f0-9]{16,64}$`。
+- 分别对 `collections` 和每个合集的 `items` 检查 ID 是否重复。
 
 ### 13.2 图片 URL 构造
 
@@ -526,29 +548,31 @@ App 使用严格的 Schema 校验模板，任何不符都会导致**加载失败
 见 [`src/utils/layoutUtils.ts`](../../src/utils/layoutUtils.ts)：
 
 - `resolveAspectRatio`：`collection.layout` → `template.layout` → 默认 `"7/10"`。
-- `resolveColumns`：`base = columns[0] ?? 3`，返回 `[base, columns[1] ?? base*2, columns[2] ?? base*3]`，故默认 `[3, 6, 9]`。
+- `resolveColumns` 依次取合集列数、模板列数、默认值 `[3, 6, 9]`。指定列数时，解析阶段就会按 `base = columns[0]` 补齐为 `[base, columns[1] ?? base*2, columns[2] ?? base*3]`。
 - `indexByWidth`：`≥1536 → 2(2xl)`、`≥768 → 1(md)`、否则 `0(xs)`，决定当前生效的列数索引。
 
 ### 13.4 迁移机制
 
-见 [`src/utils/templateMigration.ts`](../../src/utils/templateMigration.ts) 的 `applyTemplateMigrations`：
+见 [`src/services/templateMigration.ts`](../../src/services/templateMigration.ts) 的 `applyTemplateMigrations`：
 
-- 仅当 `template.migrations` 存在、且 `profile.revision < template.revision`、且 `profile.revision !== 0` 时执行。
-- 取 `revision > profile.revision` 的规则，按 `revision` 升序应用。
+- 仅当 `template.migrations` 存在、且 `profile.template.revision < template.revision`、且 `profile.template.revision !== 0` 时执行。
+- 取 `revision > profile.template.revision` 的规则，按 `revision` 升序应用。
 - `replace-in-id` 通过 `replaceAll(from, to)` 作用于 `profile.selectedMembers`、`profile.collections` 的合集 key 与条目 key。
 
 ### 13.5 拉取与校验
 
-见 [`src/utils/fetchTemplate.ts`](../../src/utils/fetchTemplate.ts) 的 `fetchTemplate`，返回的错误类型有四种：
+见 [`src/services/fetchTemplate.ts`](../../src/services/fetchTemplate.ts) 的 `fetchTemplate`，返回的错误类型有四种：
 
 - `network`：网络异常。
 - `http`：HTTP 状态非 2xx。
-- `parse`：JSON 解析或 Zod 校验失败（逐条以 `path: message` 形式给出）。
+- `parse`：JSON 语法错误或 Schema 校验失败。校验信息会指出对应的字段路径。
 - `id-mismatch`：更新已有档案时，拉取到的 `template.id` 与档案绑定的 `id` 不一致。
 
 ### 13.6 与 Profile 的关系
 
-档案结构见 [`src/domain/profile`](../../src/domain/profile)。档案以 `collections[collectionId][itemId] = 状态` 的形式存储用户记录（标准模式为 `boolean`，复数模式为 `number`），并通过 `template.{ id, link, revision }` 绑定到某个模板。可参考样例 [`public/sample/profile.json`](../../public/sample/profile.json)。
+档案结构见 [`src/domain/profile`](../../src/domain/profile)。档案通过 `template.{ id, link, revision }` 绑定模板。每个 `collections[collectionId][itemId]` 在标准模式下是 `boolean`，复数模式下是整数（`number`），自定义模式下是以记录字段 ID 为键的对象。可对照[原版档案样例](../../sample/profile.json)与[自定义模式样例](../../sample/profile-custom.json)。
+
+无论是导入档案，还是从浏览器本地存储加载已有档案，应用都会在解析时自动将第 1 版档案升级为第 2 版。模板的 `version` 仍为 `1`。计算字段根据档案的记录字段重新计算。迁移合集或条目 ID 时会一起移动整条记录，不改动其中的字段 ID。
 
 ---
 
@@ -556,7 +580,7 @@ App 使用严格的 Schema 校验模板，任何不符都会导致**加载失败
 
 仓库中提供了一个真实可用的样例文件，建议作为起点：
 
-- **`inline` 模式**：[`public/sample/template.json`](../../public/sample/template.json) —— 含单成员与多成员（双人）条目。
+- **`inline` 模式**：[`sample/template.json`](../../sample/template.json) —— 含单成员与多成员（双人）条目。
 
 `baseUrl` 模式可参考下方 14.2 的构造示例。
 
@@ -587,13 +611,13 @@ App 使用严格的 Schema 校验模板，任何不符都会导致**加载失败
           "id": "nanaka-hiki",
           "member": "noguchi-nanaka",
           "name": "野口菜々風 ヒキ",
-          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/public/sample/sample-image.webp"
+          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/sample/sample-image.webp"
         },
         {
           "id": "nanaka-moeko",
           "member": ["noguchi-nanaka", "yamamoto-moeko"],
           "name": "野口菜々風 x 山本萌子",
-          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/public/sample/sample-image.webp"
+          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/sample/sample-image.webp"
         }
       ]
     }

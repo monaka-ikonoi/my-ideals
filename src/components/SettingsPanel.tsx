@@ -70,7 +70,7 @@ export function SettingsPanel({ onSelect }: SettingsPanelProps) {
 
       <div className="py-1">
         <a
-          href={`https://github.com/monaka-ikonoi/my-ideals/blob/main/README.${i18n.language}.md`}
+          href={`https://github.com/monaka-ikonoi/my-ideals/blob/main/docs/${i18n.language}/guide.md`}
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => onSelect?.()}

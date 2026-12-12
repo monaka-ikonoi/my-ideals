@@ -44,7 +44,7 @@ export function DisclaimerDialog() {
               <p className="font-bold text-gray-800">{t('dialog.disclaimer.content.p3')}</p>
               <p>{t('dialog.disclaimer.content.p4')}</p>
               <a
-                href={`https://github.com/monaka-ikonoi/my-ideals/blob/main/README.${i18n.language}.md`}
+                href={`https://github.com/monaka-ikonoi/my-ideals/blob/main/docs/${i18n.language}/guide.md`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800

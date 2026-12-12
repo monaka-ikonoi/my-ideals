@@ -27,6 +27,8 @@ This guide is for **template creators**. It explains the structure of a My Ideal
 
 A **Template** is a JSON file that describes "which photos exist in a set" — for example "2024 Summer Concert Goods". Templates are maintained by community authors. A user just pastes the template URL to create their own **Profile**, then tracks each item as owned / unowned / wanted.
 
+Record fields, computed fields and tracking modes belong to each user’s profile. You don’t need to add them to the template. See the [user guide](./guide.md) for how collectors use them.
+
 The hierarchy looks like this:
 
 ```
@@ -87,7 +89,7 @@ Below is a **ready-to-use** minimal template: 1 member, 1 collection, 1 item, us
           "id": "nanaka-hiki",
           "member": "noguchi-nanaka",
           "name": "野口菜々風 ヒキ",
-          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/public/sample/sample-image.webp"
+          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/sample/sample-image.webp"
         }
       ]
     }
@@ -96,6 +98,8 @@ Below is a **ready-to-use** minimal template: 1 member, 1 collection, 1 item, us
 ```
 
 Save this as a `.json` file, host it publicly (see [Section 11](#11-hosting-and-publishing)), and give the URL to your users.
+
+> If the example image fails to load, check that its URL matches the direct link in [the sample template](../../sample/template.json), `https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/sample/sample-image.webp`.
 
 ---
 
@@ -122,6 +126,8 @@ Save this as a `.json` file, host it publicly (see [Section 11](#11-hosting-and-
 - `member.id`: unique within the whole template.
 - `collection.id`: unique within the whole template.
 - `item.id`: only needs to be unique **within its collection**. Different collections may reuse the same item id (e.g. both releases have `nanaka-hiki`) without conflict.
+
+The validator rejects duplicate collection IDs and repeated item IDs in the same collection. It reports the later occurrence. For example, `nanaka-hiki` and `nanaka-yori` need different IDs even if their image URLs are identical. Check member ID uniqueness and references yourself. The schema only checks their types and that member arrays are nonempty.
 
 ---
 
@@ -174,7 +180,7 @@ Save this as a `.json` file, host it publicly (see [Section 11](#11-hosting-and-
 | `id` | `string` | ✅ | — | Item id, unique **within its collection**. |
 | `member` | `string \| string[]` | ✅ | — | Owning member(s). When an array, **at least 1 element** (see [Section 6](#6-members-and-multi-member-items)). |
 | `name` | `string` | ✅ | — | Item display name. |
-| `image` | `string` | ❌ | — | Image URL. Required in `inline` mode; optional in `baseUrl` mode (built automatically). |
+| `image` | `string` | ❌ | — | Provide a full image URL for `inline`. Omit it in `baseUrl` to generate the URL, or supply it to override that one image. |
 | `imageHash` | `string` | ❌ | — | Optional image content hash: 16–64 lowercase hexadecimal characters. Included in generated filenames; an explicit `image` takes precedence. |
 | `rotated` | `boolean` | ❌ | `false` | Whether it's a landscape (rotated) image, shown at double width (see [7.3](#73-rotated)). |
 
@@ -232,7 +238,7 @@ Each item writes its **full image URL** directly in the `image` field.
           "id": "nanaka-hiki",
           "member": "noguchi-nanaka",
           "name": "野口菜々風 ヒキ",
-          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/public/sample/sample-image.webp"
+          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/sample/sample-image.webp"
         }
       ]
     }
@@ -288,7 +294,13 @@ Without `imageHash`, the URL falls back to `{root}/{collectionId}/{itemId}.{form
 
 Upload files using the matching names. For content hashes, a producer can use the first 16 hexadecimal characters of SHA-256 computed from the final uploaded bytes. The client validates the hash format, without requiring a specific algorithm. Unchanged bytes should keep the same hash; changed bytes should produce a new filename. Upload new images before publishing the updated template.
 
+**Compatibility with older clients.** A template without hashes still works. v1.4.0 ignores `imageHash` and requests the plain filename with a revision query. If you still serve those clients, keep the plain files alongside the hashed ones or supply an explicit `image` URL. Keep the item ID stable when replacing an image.
+
+The app can reuse a cached image with a hashed filename. Give changed bytes a new hash. For plain filenames the app tries the network first and can fall back to a cached image. Changing `revision` alone does not change either filename.
+
 - **`fallback`**: optional; shown when an image fails to load.
+- A nonempty `image` overrides the generated URL. If it fails, the app tries `fallback` and then shows the item name if neither image loads. It never retries the generated URL.
+- The schema accepts `image` as a string and allows `imageBaseUrl` to be absent. For every item without an explicit URL, provide a usable base. Trailing slashes on `root` are stripped.
 - **Pros**: minimal JSON; items only need `id` / `member` / `name`; images managed uniformly.
 - **Cons**: generated URLs require consistent filenames; use `item.image` to override individual URLs.
 
@@ -318,6 +330,7 @@ Overall: **prefer `baseUrl` for larger, maintainable sets**; use `inline` when s
 - When a user applies the **member filter**, an item shows if its `member` **contains** any of the selected members.
 - So group / two-shot photos written as arrays appear under any related member's filter.
 - Every id in `member` must exist in the root `members[]`.
+- A single ID and a one-element array work identically. A shared item counts once as a photo and toward each listed member’s complete set. A member’s set count is the lowest owned quantity among their items in that collection. For a shared photo, complete-set deductions use the largest of those members’ set counts, subject to the user’s limit.
 
 ---
 
@@ -349,6 +362,8 @@ Omitted trailing values are derived from the base:
 - `[4, 7, 9]` → stays `[4, 7, 9]`.
 
 Each value must be an integer ≥ 1.
+
+Existing short arrays still work. Each layout property inherits separately. If the template has `columns: [3, 5, 10]` and a collection specifies `[4]`, that collection uses `[4, 8, 12]`. A grouped image export uses the large-screen count. A single combined grid uses the template layout.
 
 ### 7.3 `rotated`
 
@@ -385,9 +400,11 @@ Validation: if `searchTerms` is present, the **array must have at least 1 elemen
 
 ### 9.2 How the app detects updates
 
-A profile records the template `revision` at creation time. When the app re-fetches the template and finds a higher `revision`, it treats it as "updated" and shows a **template diff**: which items were added / removed, letting the user keep or clean up removed data.
+When a profile opens, the app fetches its template. A **different** `revision` triggers synchronization, even if the number went down. Publish increasing revisions starting at `1`. The app reserves `0` for the first sync, which skips migrations and the diff.
 
-> Therefore: **always increment `revision` after any content change**, or clients won't notice the update.
+After any ID migrations, the app compares collection and item IDs with the records in the profile. The **template diff** shows added and removed items. Additions start at the profile’s defaults. If there are removals, **Keep removed data** preserves those records for possible reuse under the same IDs. **Clean up** deletes them. A name or image change alone produces no item diff.
+
+> **Always increment `revision` after any content change.** Reusing the number skips synchronization of item records, even if the edited JSON loads.
 
 ### 9.3 `id` stability and migrations
 
@@ -411,7 +428,7 @@ Only one operation is supported: `replace-in-id` (substring replacement in ids).
 }
 ```
 
-Meaning: when a user's profile revision is below 5, the app replaces `nanaka` with `noguchi-nanaka` in all ids (selected members, collection keys, item keys).
+When a profile moves from any of revisions 1–4 to revision 5, the app replaces every occurrence of `nanaka` with `noguchi-nanaka` in selected member IDs, collection keys and item keys.
 
 Notes:
 
@@ -419,6 +436,7 @@ Notes:
 - The app only applies rules with `revision` **greater than** the profile's current revision, in ascending order.
 - `replace-in-id` is **substring** replacement; keep `from` specific to avoid hitting unrelated ids (e.g. `from: "a"` replaces every id containing `a`).
 - **The root template `id` cannot be changed via migration** — it must always stay the same, or it triggers `id-mismatch` and users cannot update.
+- Keep earlier rules for users who skip releases. Publish only rules for revisions already released or being published. Test replacements on a backup. The example also changes `noguchi-nanaka` to `noguchi-noguchi-nanaka` if that string already exists. If two records end up under the same collection and item IDs, one can overwrite the other.
 
 ---
 
@@ -453,6 +471,7 @@ https://raw.githubusercontent.com/<user>/<repo>/refs/heads/main/template.json
 - The URL must be directly requestable **cross-origin** by the browser. GitHub raw and most object storage / CDNs satisfy this by default.
 - Ensure it returns **raw JSON** (`Content-Type` JSON or plain text), not an HTML wrapper page.
 - The app follows redirects (`redirect: follow`), but prefer the final URL.
+- Use image hosts that allow cross-origin requests for the photos and `fallback` too. Test both the grid and **Generate Image**. When a template URL redirects, the profile can save the final URL, so keep that destination stable.
 
 ### 11.3 Publishing updates
 
@@ -461,13 +480,13 @@ https://raw.githubusercontent.com/<user>/<repo>/refs/heads/main/template.json
 3. Add matching `migrations` for any `id` renames.
 4. Overwrite at the same URL.
 
-Next time users open the app, it detects the higher `revision` and prompts to update.
+The next time users open the profile, the app detects the higher `revision`. A prompt appears only if the item list has additions or removals.
 
 ---
 
 ## 12. Validation Rules and Common Errors
 
-The app validates templates strictly; any mismatch causes a **load failure**. Common constraints and fixes:
+The app rejects templates that fail schema validation. A valid template can still have missing images or incorrect member references. Check both the file and the result in a test profile.
 
 | Symptom / error | Cause | Fix |
 | --- | --- | --- |
@@ -479,12 +498,14 @@ The app validates templates strictly; any mismatch causes a **load failure**. Co
 | `columns` error | Values < 1 or more than 3 elements | Each ≥ 1, max 3 |
 | `searchTerms` error | Empty array or empty strings | ≥ 1 item, none empty; or drop the field |
 | `member` error | Empty array | Use a single `string` or a `string[]` with ≥ 1 id |
+| `Duplicate id: …` | A collection ID repeats, or an item ID repeats in one collection | Keep the original ID for the original photo or collection. Give the new entry a distinct ID. |
 | `imageHash` invalid | Wrong length or non-lowercase-hex characters | Use 16–64 lowercase hexadecimal characters, or omit the field |
+| `imageHash` error despite an explicit `image` URL | A supplied hash is always checked, even with `image` | Correct the hash or omit it for this item |
 | Images missing in `baseUrl` mode | Directory / naming off | Store as `root/collectionId/itemId.imageHash.format`, or `itemId.format` when no hash is provided |
 | `id-mismatch` on update | Root `id` changed | Restore the original `id`; root id is immutable |
 | Data "lost" after update | Renamed `collection.id` / `item.id` without migration | Add a `replace-in-id` migration |
 
-> On failure the app reports hints like `field.path: message`, helping you locate the offending field.
+> Read the field path alongside the validation message. For example, `collections[1].items[2].id` points to the third item in the second collection.
 
 ---
 
@@ -504,11 +525,12 @@ Key constraints (from `schema.ts`):
 
 - `magic: z.literal('my-ideals-template')`, `version: z.literal(1)`, `revision: z.int()`.
 - `link` / `imageBaseUrl.root` / `imageBaseUrl.fallback` use `z.url()`.
-- `aspectRatio` accepts string regex `^[1-9]\d*\/[1-9]\d*$`, or the legacy `[int, int>=1]` tuple `transform`ed to `"x/y"`.
+- `aspectRatio` accepts a string matching `^[1-9]\d*\/[1-9]\d*$` or the legacy `[int, int>=1]` tuple, converted to `"x/y"`.
 - `columns` is a `[int>=1, (int>=1)?, (int>=1)?]` tuple.
 - `searchTerms` is `z.array(z.string().min(1)).min(1).optional()`.
-- `item.member` is `z.string().or(z.array(z.string()).min(1))`.
+- `item.member` accepts a string or a nonempty array of strings. The parsed value is always a `string[]`.
 - `item.imageHash` is optional and matches `^[a-f0-9]{16,64}$`.
+- `collections` and each collection’s `items` are checked separately for duplicate IDs.
 
 ### 13.2 Image URL construction
 
@@ -526,29 +548,31 @@ Key constraints (from `schema.ts`):
 See [`src/utils/layoutUtils.ts`](../../src/utils/layoutUtils.ts):
 
 - `resolveAspectRatio`: `collection.layout` → `template.layout` → default `"7/10"`.
-- `resolveColumns`: `base = columns[0] ?? 3`, returns `[base, columns[1] ?? base*2, columns[2] ?? base*3]`, hence default `[3, 6, 9]`.
+- `resolveColumns` uses collection columns, then template columns, then `[3, 6, 9]`. Parsing already expands a supplied tuple to `[base, columns[1] ?? base*2, columns[2] ?? base*3]`, where `base = columns[0]`.
 - `indexByWidth`: `≥1536 → 2 (2xl)`, `≥768 → 1 (md)`, else `0 (xs)`, picking the active column index.
 
 ### 13.4 Migration mechanism
 
-See `applyTemplateMigrations` in [`src/utils/templateMigration.ts`](../../src/utils/templateMigration.ts):
+See `applyTemplateMigrations` in [`src/services/templateMigration.ts`](../../src/services/templateMigration.ts):
 
-- Runs only when `template.migrations` exists, `profile.revision < template.revision`, and `profile.revision !== 0`.
-- Applies rules with `revision > profile.revision`, in ascending order.
+- Runs only when `template.migrations` exists, `profile.template.revision < template.revision`, and `profile.template.revision !== 0`.
+- Applies rules with `revision > profile.template.revision`, in ascending order.
 - `replace-in-id` runs `replaceAll(from, to)` over `profile.selectedMembers` and the collection keys / item keys of `profile.collections`.
 
 ### 13.5 Fetch and validation
 
-See `fetchTemplate` in [`src/utils/fetchTemplate.ts`](../../src/utils/fetchTemplate.ts), which returns four error types:
+See `fetchTemplate` in [`src/services/fetchTemplate.ts`](../../src/services/fetchTemplate.ts), which returns four error types:
 
 - `network`: network failure.
 - `http`: non-2xx HTTP status.
-- `parse`: JSON parse or Zod validation failure (each issue as `path: message`).
+- `parse`: JSON syntax error or schema validation failure, with field paths for validation issues.
 - `id-mismatch`: when updating, the fetched `template.id` differs from the bound id.
 
 ### 13.6 Relationship with Profile
 
-Profile structure is in [`src/domain/profile`](../../src/domain/profile). A profile stores records as `collections[collectionId][itemId] = status` (`boolean` in standard mode, `number` in count mode), bound to a template via `template.{ id, link, revision }`. See sample [`public/sample/profile.json`](../../public/sample/profile.json).
+See [`src/domain/profile`](../../src/domain/profile). A profile links to a template through `template.{ id, link, revision }`. Each `collections[collectionId][itemId]` holds a `boolean` in Standard Mode, an integer (`number`) in Quantity Mode, or an object keyed by record field ID in Custom Mode. Compare the [original sample profile](../../sample/profile.json) with the [Custom Mode sample](../../sample/profile-custom.json).
+
+The app automatically upgrades version 1 profiles to version 2 when it parses them, both on import and when loading them from browser storage. Template `version` stays at `1`. Computed values are recalculated from the profile’s record fields. Migrating a collection or item ID moves the entire record and leaves the record field IDs unchanged.
 
 ---
 
@@ -556,7 +580,7 @@ Profile structure is in [`src/domain/profile`](../../src/domain/profile). A prof
 
 The repo ships one real, usable sample file; use it as a starting point:
 
-- **`inline` mode**: [`public/sample/template.json`](../../public/sample/template.json) — has single- and multi-member (two-shot) items.
+- **`inline` mode**: [`sample/template.json`](../../sample/template.json) — has single- and multi-member (two-shot) items.
 
 For `baseUrl` mode, see the constructed example in 14.2 below.
 
@@ -587,13 +611,13 @@ For `baseUrl` mode, see the constructed example in 14.2 below.
           "id": "nanaka-hiki",
           "member": "noguchi-nanaka",
           "name": "野口菜々風 ヒキ",
-          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/public/sample/sample-image.webp"
+          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/sample/sample-image.webp"
         },
         {
           "id": "nanaka-moeko",
           "member": ["noguchi-nanaka", "yamamoto-moeko"],
           "name": "野口菜々風 x 山本萌子",
-          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/public/sample/sample-image.webp"
+          "image": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/sample/sample-image.webp"
         }
       ]
     }
