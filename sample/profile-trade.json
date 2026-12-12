@@ -1,0 +1,45 @@
+{
+  "magic": "my-ideals-profile",
+  "version": 2,
+  "id": "sample-trade-profile1",
+  "name": "トレード練習用 / Trade example",
+  "template": {
+    "id": "equal-me",
+    "link": "https://raw.githubusercontent.com/monaka-ikonoi/my-ideals/refs/heads/main/sample/template.json",
+    "revision": 2
+  },
+  "mode": "custom",
+  "selectedMembers": ["noguchi-nanaka"],
+  "customFields": [
+    { "id": "owned", "name": "所持", "type": "number", "default": 0, "primary": true },
+    { "id": "wanted", "name": "求", "type": "number", "default": 0 },
+    { "id": "hold", "name": "取置", "type": "boolean", "default": false }
+  ],
+  "computedFields": [
+    {
+      "id": "trade",
+      "name": "譲",
+      "source": "owned",
+      "transform": { "operation": "compRemainder" }
+    }
+  ],
+  "collections": {
+    "2026-new-year": {
+      "nanaka-hiki": { "owned": 3 },
+      "nanaka-chuu": { "owned": 2 },
+      "nanaka-yori": { "owned": 5 },
+      "moeko-hiki": {},
+      "moeko-chuu": {},
+      "moeko-yori": {}
+    },
+    "2025-special-live": {
+      "nanaka-hiki": { "owned": 1, "wanted": 1 },
+      "nanaka-chuu": {},
+      "nanaka-yori": { "owned": 2, "hold": true },
+      "moeko-hiki": {},
+      "moeko-chuu": {},
+      "moeko-yori": {}
+    },
+    "2025-2s": { "nanaka-moeko": {} }
+  }
+}
