@@ -130,10 +130,9 @@ export function createProfileStore(loaded: LoadedProfile): ProfileStore {
           const modeChanged = profile.mode !== mode;
           const shouldMigrate =
             modeChanged || (mode === 'custom' && !isEqual(profile.customFields, change.fields));
-          const computedFieldsChanged =
-            mode === 'custom' && computedFields?.length
-              ? !isEqual(profile.computedFields, computedFields)
-              : Object.hasOwn(profile, 'computedFields');
+          const nextComputedFields =
+            mode === 'custom' && computedFields?.length ? computedFields : undefined;
+          const computedFieldsChanged = !isEqual(profile.computedFields, nextComputedFields);
           if (!shouldMigrate && !computedFieldsChanged) return;
 
           set(state => {
@@ -145,8 +144,8 @@ export function createProfileStore(loaded: LoadedProfile): ProfileStore {
               debugLog.perf.timeEnd(label);
               debugLog.store.log(`Profile ${profile.id} record mode set to ${mode}`);
             }
-            if (mode === 'custom' && computedFields?.length) {
-              draft.computedFields = computedFields;
+            if (nextComputedFields) {
+              draft.computedFields = nextComputedFields;
             } else {
               delete draft.computedFields;
             }
