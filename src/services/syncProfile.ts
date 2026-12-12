@@ -18,82 +18,49 @@ export type CollectionChange = {
   items: ItemChange[];
 };
 
-type Changes = {
+export type ProfileTemplateDiff = {
   added: CollectionChange[];
   removed: CollectionChange[];
 };
 
-export type ProfileTemplateDiff = Changes;
+export function diffProfileWithTemplate(profile: Profile, template: Template): ProfileTemplateDiff {
+  const added: CollectionChange[] = [];
+  const removed: CollectionChange[] = [];
+  const collectionDiffMap = new Map<string, { name: string; itemIds: Set<string> }>();
 
-export function diffProfileWithTemplate(profile: Profile, template: Template): Changes {
-  const profileItemKeys = new Set<string>();
-  for (const collectionId in profile.collections) {
-    for (const itemId in profile.collections[collectionId]) {
-      profileItemKeys.add(JSON.stringify([collectionId, itemId]));
-    }
-  }
-
-  const templateItemKeys = new Set<string>();
+  // Collect additions in template order and index each collection for the removal pass.
   for (const collection of template.collections) {
-    for (const item of collection.items) {
-      templateItemKeys.add(JSON.stringify([collection.id, item.id]));
-    }
-  }
+    const { id, name } = collection;
+    const records = Object.hasOwn(profile.collections, id)
+      ? profile.collections[id]
+      : EMPTY_COLLECTION_RECORDS;
+    const itemIds = new Set<string>();
+    const items: ItemChange[] = [];
 
-  // Added
-  const addedMap = new Map<string, CollectionChange>();
-  for (const collection of template.collections) {
     for (const item of collection.items) {
-      const key = JSON.stringify([collection.id, item.id]);
-      if (!profileItemKeys.has(key)) {
-        if (!addedMap.has(collection.id)) {
-          addedMap.set(collection.id, {
-            id: collection.id,
-            name: collection.name,
-            items: [],
-          });
-        }
-        addedMap.get(collection.id)!.items.push({
-          id: item.id,
-          name: item.name,
-        });
+      itemIds.add(item.id);
+      if (!Object.hasOwn(records, item.id)) {
+        items.push({ id: item.id, name: item.name });
       }
     }
+    collectionDiffMap.set(id, { name, itemIds });
+    if (items.length) added.push({ id, name, items });
   }
 
-  // Removed
-  const collectionNameMap = new Map<string, string>();
-  for (const collection of template.collections) {
-    collectionNameMap.set(collection.id, collection.name);
-  }
-
-  const removedMap = new Map<string, CollectionChange>();
-  for (const collectionId in profile.collections) {
-    for (const itemId in profile.collections[collectionId]) {
-      const key = JSON.stringify([collectionId, itemId]);
-      if (!templateItemKeys.has(key)) {
-        if (!removedMap.has(collectionId)) {
-          removedMap.set(collectionId, {
-            id: collectionId,
-            name: collectionNameMap.get(collectionId),
-            items: [],
-          });
-        }
-        removedMap.get(collectionId)!.items.push({
-          id: itemId,
-        });
-      }
+  for (const id in profile.collections) {
+    const collection = collectionDiffMap.get(id);
+    const items: ItemChange[] = [];
+    for (const itemId in profile.collections[id]) {
+      if (!collection?.itemIds.has(itemId)) items.push({ id: itemId });
     }
+    if (items.length) removed.push({ id, name: collection?.name, items });
   }
 
   debugLog.sync.log(
-    `Template rev ${profile.template.revision} -> ${template.revision}, Added ${addedMap.size}, Removed ${removedMap.size}`
+    `Template rev ${profile.template.revision} -> ${template.revision}, Added ${added.length}, Removed ${removed.length}`
   );
 
-  return {
-    added: Array.from(addedMap.values()),
-    removed: Array.from(removedMap.values()),
-  };
+  return { added, removed };
 }
 
 export function syncProfileWithTemplate(
