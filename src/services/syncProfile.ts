@@ -97,20 +97,19 @@ export function syncProfileWithTemplate(
       }
     }
   } else {
-    // Add new entries only
+    // Keep unchanged records shared so selectors and stats caches can reuse them.
     collections = { ...profile.collections };
     for (const tc of template.collections) {
-      if (!collections[tc.id]) {
-        collections[tc.id] = {};
-      } else {
-        collections[tc.id] = { ...collections[tc.id] };
-      }
+      const existing = Object.hasOwn(collections, tc.id) ? collections[tc.id] : undefined;
+      let records = existing ?? {};
 
       for (const item of tc.items) {
-        if (!(item.id in collections[tc.id])) {
-          collections[tc.id][item.id] = createDefaultRecord(fields);
-        }
+        if (Object.hasOwn(records, item.id)) continue;
+        if (records === existing) records = { ...records };
+        records[item.id] = createDefaultRecord(fields);
       }
+
+      if (records !== existing) collections[tc.id] = records;
     }
   }
 
