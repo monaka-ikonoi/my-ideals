@@ -160,7 +160,7 @@
       "stats": "Total: {{owned}}"
     },
     "profile-mode": {
-      "title": "Edit Mode",
+      "title": "Mode Settings",
       "current-tag": "Current",
       "pick-field-label": "Field to Keep",
       "discard-fields-warn": "Only the selected field will be kept. All other fields and their records will be permanently deleted. This cannot be undone.",

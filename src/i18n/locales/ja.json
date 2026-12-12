@@ -160,7 +160,7 @@
       "stats": "合計：{{owned}} 枚"
     },
     "profile-mode": {
-      "title": "モードを編集",
+      "title": "モード設定",
       "current-tag": "現在",
       "pick-field-label": "残すフィールド",
       "discard-fields-warn": "選択したフィールドのみを残します。他のフィールドとその記録は完全に削除されます。この操作は元に戻せません。",

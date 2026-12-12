@@ -160,7 +160,7 @@
       "stats": "总计：{{owned}} 张"
     },
     "profile-mode": {
-      "title": "编辑模式",
+      "title": "模式设置",
       "current-tag": "当前",
       "pick-field-label": "保留字段",
       "discard-fields-warn": "仅保留所选字段，其他字段及记录将被永久删除。此操作无法撤销。",
