@@ -8,7 +8,7 @@ import {
   ComputedFieldsSchema,
   type Profile,
   type ProfileTemplateInfo,
-  type RecordField,
+  type CustomField,
   type RecordMode,
   type ComputedField,
 } from '@/domain/profile';
@@ -33,7 +33,7 @@ type ProfileListStore = {
     name: string,
     templateInfo: ProfileTemplateInfo,
     mode: RecordMode,
-    customFields?: RecordField[],
+    customFields?: CustomField[],
     computedFields?: ComputedField[]
   ) => Promise<string>;
   importProfile: (profile: Profile, overwrite: boolean) => Promise<string>;

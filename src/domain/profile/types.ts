@@ -1,6 +1,6 @@
 import { type ProfileFlag } from './flags';
 import { type ProfileCollection } from './collection';
-import { type RecordField, type RecordMode } from './record';
+import { type CustomField, type RecordMode } from './record';
 import { type ComputedField } from './recordView';
 
 export type ProfileTemplateInfo = {
@@ -18,7 +18,7 @@ export type Profile = {
   /** Unused since v2, kept as a home for future orthogonal switches. */
   flags?: ProfileFlag[];
   mode: RecordMode;
-  customFields?: RecordField[];
+  customFields?: CustomField[];
   computedFields?: ComputedField[];
   selectedMembers: string[];
   collections: ProfileCollection;

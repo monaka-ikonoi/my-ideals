@@ -34,7 +34,7 @@ export function useAggregatedCollectionStats(
   baseCollectionMap?: Record<string, TemplateCollection>
 ) {
   const statusMaps = useActiveProfile(state => state.profile.collections);
-  const primaryField = getPrimaryField(useProfileFields().fields);
+  const primaryField = useDeferredValue(getPrimaryField(useProfileFields().fields));
   // Defer the statusMaps so rapid toggles don't block the main thread on large templates
   const deferredStatusMaps = useDeferredValue(statusMaps);
   const deferredCollections = useDeferredValue(visibleCollections);

@@ -2,7 +2,7 @@ import { nanoid } from 'nanoid';
 import {
   RecordFieldsSchema,
   getRootField,
-  type RecordField,
+  type CustomField,
   type RecordValue,
 } from '@/domain/profile';
 import { normalizeStatusNumber } from '@/utils/utils';
@@ -34,7 +34,7 @@ export const newRecordFieldDraftEntry = (primary = false): DraftField => ({
   primary,
 });
 
-export const buildRecordFieldDrafts = (fields?: RecordField[]): DraftField[] => {
+export const buildRecordFieldDrafts = (fields?: CustomField[]): DraftField[] => {
   if (!fields) return [newRecordFieldDraftEntry(true)];
 
   const rootField = getRootField(fields);
@@ -97,5 +97,5 @@ export const splitCountModeFields = (drafts: DraftField[], enabled: boolean): Dr
 export const validateRecordFieldDrafts = (drafts: DraftField[]): boolean =>
   RecordFieldsSchema.safeParse(drafts).success;
 
-export const parseRecordFieldDrafts = (drafts: DraftField[]): RecordField[] =>
+export const parseRecordFieldDrafts = (drafts: DraftField[]): CustomField[] =>
   RecordFieldsSchema.parse(drafts);

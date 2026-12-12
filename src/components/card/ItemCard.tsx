@@ -11,7 +11,6 @@ import { useProfileFields } from '@/contexts/profileFields';
 import { getActiveProfile } from '@/stores/profileSessionStore';
 import { debugLog } from '@/utils/debug';
 import { normalizeStatusBoolean } from '@/utils/utils';
-import { readField } from '@/utils/recordUtils';
 import { ItemBadgeOverlay } from './ItemBadgeOverlay';
 import { ItemCaption } from './ItemCaption';
 import { ItemImage } from './ItemImage';
@@ -44,7 +43,7 @@ export const ItemCard = memo(function ItemCard(props: ItemCardProps) {
   const { mode: recordMode, fields } = useProfileFields();
 
   const primaryField = getPrimaryField(fields);
-  const primaryValue = readField(record, primaryField);
+  const primaryValue = primaryField.get(record);
   const captionField = recordMode === 'standard' ? primaryField : undefined;
   const canToggle = captionField && mode !== 'export';
 
@@ -64,7 +63,7 @@ export const ItemCard = memo(function ItemCard(props: ItemCardProps) {
       ? props.isToggled
       : mode === 'edit'
         ? Boolean(primaryValue)
-        : fields.some(field => Boolean(readField(record, field)));
+        : fields.some(field => Boolean(field.get(record)));
   const showBadges = mode === 'export' || mode === 'edit';
 
   return (

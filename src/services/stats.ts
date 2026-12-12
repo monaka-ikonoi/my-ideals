@@ -1,7 +1,6 @@
-import { type Profile, type RecordField } from '@/domain/profile';
+import type { Profile, RecordField } from '@/domain/profile';
 import { EMPTY_COLLECTION_RECORDS } from '@/domain/profile/collection';
 import { type TemplateCollection } from '@/domain/template';
-import { readField } from '@/utils/recordUtils';
 import { normalizeStatusNumber } from '@/utils/utils';
 
 export type StatsCounter = {
@@ -73,7 +72,7 @@ function calculateItemStats(
   let owned = 0;
 
   for (const item of collection.items) {
-    const count = Math.max(0, normalizeStatusNumber(readField(records[item.id], field)));
+    const count = Math.max(0, normalizeStatusNumber(field.get(records[item.id])));
     if (count > 0) collected++;
     owned += count;
   }
@@ -88,7 +87,7 @@ function calculateCompStats(
 ): CompStats {
   const memberMinCounts = new Map<string, number>();
   for (const item of collection.items) {
-    const count = Math.max(0, normalizeStatusNumber(readField(records[item.id], field)));
+    const count = Math.max(0, normalizeStatusNumber(field.get(records[item.id])));
     const members = Array.isArray(item.member) ? item.member : [item.member];
     for (const member of members) {
       memberMinCounts.set(member, Math.min(count, memberMinCounts.get(member) ?? Infinity));

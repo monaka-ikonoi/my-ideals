@@ -14,7 +14,6 @@ import {
   EMPTY_COLLECTION_RECORDS,
 } from '@/domain/profile';
 import { debugLog } from '@/utils/debug';
-import { readField } from '@/utils/recordUtils';
 import { normalizeStatusBoolean } from '@/utils/utils';
 import { buildFilterPredicate, type RecordPredicate } from '@/services/filter';
 
@@ -63,9 +62,7 @@ function useFilteredCollections(
           const status = cachedStatus[collection.id] ?? EMPTY_COLLECTION_RECORDS;
 
           if (
-            items.every(
-              item => normalizeStatusBoolean(readField(status[item.id], primaryField)) === true
-            )
+            items.every(item => normalizeStatusBoolean(primaryField.get(status[item.id])) === true)
           ) {
             acc.hiddenCount++;
             return acc;

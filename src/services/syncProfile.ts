@@ -1,6 +1,10 @@
-import { buildRecordFields, type Profile, EMPTY_COLLECTION_RECORDS } from '@/domain/profile';
+import {
+  buildRecordFields,
+  getRecordAccessor,
+  type Profile,
+  EMPTY_COLLECTION_RECORDS,
+} from '@/domain/profile';
 import { type Template } from '@/domain/template';
-import { createDefaultRecord } from '../utils/recordUtils';
 import { debugLog } from '../utils/debug';
 
 export type ItemChange = {
@@ -101,7 +105,8 @@ export function syncProfileWithTemplate(
     `Sync template ${template.id} from ${profile.template.revision} to ${template.revision}`
   );
 
-  const fields = buildRecordFields(profile);
+  const fields = buildRecordFields(profile.mode, profile.customFields);
+  const { createDefaultRecord } = getRecordAccessor(profile.mode);
   debugLog.sync.log(
     `${template.id}: default record: ${JSON.stringify(createDefaultRecord(fields))}`
   );

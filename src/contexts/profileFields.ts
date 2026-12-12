@@ -1,12 +1,18 @@
 import { createContext, use } from 'react';
-import type { RecordMode, RecordField, RecordFieldView, ComputedField } from '@/domain/profile';
+import type {
+  RecordMode,
+  RecordField,
+  RecordFieldView,
+  ComputedField,
+  CustomField,
+} from '@/domain/profile';
 
 type ProfileFieldsContextData = {
   readonly mode: RecordMode;
   readonly fields: RecordField[];
   readonly fieldViews: RecordFieldView[];
   readonly raw: {
-    readonly customFields?: RecordField[];
+    readonly customFields?: CustomField[];
     readonly computedFields?: ComputedField[];
   };
 };

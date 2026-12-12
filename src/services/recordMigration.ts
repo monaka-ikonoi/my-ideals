@@ -1,11 +1,12 @@
 import {
   buildRecordFields,
   getPrimaryField,
+  getRecordAccessor,
   getRootField,
   type Profile,
   type RecordField,
+  type CustomField,
 } from '@/domain/profile';
-import { createDefaultRecord, readField, writeField } from '../utils/recordUtils';
 import { normalizeStatusBoolean, normalizeStatusNumber } from '../utils/utils';
 
 export type RecordModeChange =
@@ -15,14 +16,20 @@ export type RecordModeChange =
     }
   | {
       mode: 'custom';
-      fields: RecordField[];
+      fields: CustomField[];
       splitCount?: { wantedFieldId: string };
     };
 
-export function applyRecordMode(profile: Profile, change: RecordModeChange) {
+export function applyRecordMode(
+  profile: Profile,
+  change: RecordModeChange,
+  fromFields = buildRecordFields(profile.mode, profile.customFields)
+): RecordField[] {
   const { mode } = change;
-  const fromFields = buildRecordFields(profile);
-  const toFields = mode === 'custom' ? change.fields : buildRecordFields(change);
+  const { createDefaultRecord } = getRecordAccessor(mode);
+
+  const newCustomFields = mode === 'custom' ? change.fields : undefined;
+  const toFields = buildRecordFields(mode, newCustomFields);
   const fromById = new Map(fromFields.map(field => [field.id, field]));
 
   let fieldsToCopy: RecordField[];
@@ -63,7 +70,7 @@ export function applyRecordMode(profile: Profile, change: RecordModeChange) {
       for (const field of fieldsToCopy) {
         const sourceField = inheritedField ?? fromById.get(field.id);
         if (!sourceField) continue;
-        let value = readField(record, sourceField);
+        let value = sourceField.get(record);
         if (wantedField) {
           // Split the signed count before converting either part to its target type.
           const count = normalizeStatusNumber(value);
@@ -71,7 +78,7 @@ export function applyRecordMode(profile: Profile, change: RecordModeChange) {
         }
         value =
           field.type === 'number' ? normalizeStatusNumber(value) : normalizeStatusBoolean(value);
-        migrated = writeField(migrated, field, value);
+        migrated = field.set(migrated, value);
       }
 
       collection[itemId] = migrated;
@@ -79,9 +86,10 @@ export function applyRecordMode(profile: Profile, change: RecordModeChange) {
   }
 
   profile.mode = mode;
-  if (mode === 'custom') {
-    profile.customFields = change.fields;
+  if (newCustomFields) {
+    profile.customFields = newCustomFields;
   } else {
     delete profile.customFields;
   }
+  return toFields;
 }

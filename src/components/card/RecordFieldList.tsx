@@ -2,7 +2,7 @@ import type { ItemRecord, RecordField, RecordFieldView, RecordValue } from '@/do
 import type { TemplateCollectionItem } from '@/domain/template';
 import { useCollectionContext } from '@/contexts/collection';
 import { useProfileFields } from '@/contexts/profileFields';
-import { readField, readFieldView } from '@/utils/recordUtils';
+import { readFieldView } from '@/utils/recordUtils';
 import { type ItemCardMode } from './types';
 import { ItemCounter } from './ItemCounter';
 
@@ -123,7 +123,7 @@ export function RecordFieldList({ item, record, mode, onChange }: RecordFieldLis
         <RecordFieldRow
           key={field.id}
           name={field.name}
-          value={readField(record, field)}
+          value={field.get(record)}
           showLabel={showLabel}
           mode={mode}
           onChange={value => onChange(field, value)}

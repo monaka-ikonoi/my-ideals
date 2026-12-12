@@ -124,7 +124,10 @@ export const ProfileSchema = z
     return data;
   })
   .superRefine((data, ctx) => {
-    const fields = buildRecordFields(data);
+    const fields = buildRecordFields(
+      data.mode,
+      data.mode === 'custom' ? data.customFields : undefined
+    );
     const rootField = getRootField(fields);
     const fieldTypes = new Map(fields.map(field => [field.id, field.type]));
 
