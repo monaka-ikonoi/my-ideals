@@ -48,7 +48,7 @@
       "label": "Mode",
       "standard": "Standard Mode",
       "count": "Quantity Mode",
-      "custom": "Custom Mode (Beta)"
+      "custom": "Custom Mode"
     },
     "duplicate": "Create Copy",
     "reorder": "Reorder"

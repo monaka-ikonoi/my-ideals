@@ -48,7 +48,7 @@
       "label": "モード",
       "count": "計数モード",
       "standard": "通常モード",
-      "custom": "カスタムモード (ベータ)"
+      "custom": "カスタムモード"
     },
     "duplicate": "コピーを作成",
     "reorder": "並び替え"
