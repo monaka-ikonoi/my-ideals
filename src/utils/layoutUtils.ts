@@ -9,9 +9,7 @@ export type ResolvedLayout = {
 };
 
 export function resolveColumns(primary?: TemplateLayout, secondary?: TemplateLayout): LayoutTuple {
-  const layoutColumns = primary?.columns ?? secondary?.columns;
-  const base = layoutColumns?.[0] ?? 3;
-  return [base, layoutColumns?.[1] ?? base * 2, layoutColumns?.[2] ?? base * 3];
+  return primary?.columns ?? secondary?.columns ?? [3, 6, 9];
 }
 
 export function resolveAspectRatio(primary?: TemplateLayout, secondary?: TemplateLayout): string {

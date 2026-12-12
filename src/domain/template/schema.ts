@@ -24,6 +24,7 @@ const TemplateLayoutSchema = z.object({
     .optional(),
   columns: z
     .tuple([z.int().min(1), z.int().min(1).optional(), z.int().min(1).optional()])
+    .transform<[number, number, number]>(([base, md = base * 2, xxl = base * 3]) => [base, md, xxl])
     .optional(),
 });
 

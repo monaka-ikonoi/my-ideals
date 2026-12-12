@@ -2,7 +2,7 @@ import { type TemplateResourceBaseUrl } from './imageBaseUrl';
 
 export type TemplateLayout = {
   aspectRatio?: string;
-  columns?: [number, number?, number?];
+  columns?: [number, number, number];
 };
 
 export type TemplateCollectionItem = {
