@@ -25,14 +25,13 @@ export type FieldViewTransform<T = RecordValue> = (
 ) => T;
 
 /**
- * A view binds its source field and reads records from the supplied context.
+ * A view keeps its source field private and reads from the supplied context.
  * Identity views keep their field IDs for saved badges and filters. Custom computed
  * views use prefixed IDs without changing the persisted ComputedField configuration.
  */
 export type RecordFieldView = {
   id: string;
   name: string;
-  source: RecordField;
   type: RecordField['type'];
   computed: boolean;
   read: (item: TemplateCollectionItem, context: CollectionContextData) => RecordValue;
@@ -46,27 +45,25 @@ export const buildRecordFieldViews = (
   const identityViews: RecordFieldView[] = fields.map(field => ({
     id: field.id,
     name: field.name,
-    source: field,
     type: field.type,
     computed: false,
     read: (item, { records }) => field.get(records[item.id]),
   }));
 
   if (mode === 'count') return [...identityViews, ...countModeFieldViews(fields[0])];
-  if (mode !== 'custom' || !computedFields) return identityViews;
+  if (mode !== 'custom' || !computedFields?.length) return identityViews;
 
   const computedViews: RecordFieldView[] = [];
   for (const field of computedFields) {
-    const sourceView = identityViews.find(view => view.id === field.source);
-    if (!sourceView) continue;
-    const { resultType, transformFn } = buildTransform(sourceView.source, field.transform);
+    const source = fields.find(candidate => candidate.id === field.source);
+    if (!source) continue;
+    const { resultType, transformFn } = buildTransform(source, field.transform);
     computedViews.push({
       id: `${COMPUTED_VIEW_PREFIX}${field.id}`,
       name: field.name,
-      source: sourceView.source,
       type: resultType,
       computed: true,
-      read: (item, context) => transformFn(sourceView.read(item, context), item, context),
+      read: (item, context) => transformFn(source.get(context.records[item.id]), item, context),
     });
   }
 

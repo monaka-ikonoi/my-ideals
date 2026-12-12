@@ -10,7 +10,6 @@ export const countModeFieldViews = (field: RecordField): RecordFieldView[] => [
   {
     id: COUNT_MODE_OWNED_ID,
     name: COUNT_MODE_OWNED_ID, // placeholder, resolved by i18n
-    source: field,
     type: 'number',
     computed: true,
     read: (item, { records }) => Math.max(normalizeStatusNumber(field.get(records[item.id])), 0),
@@ -18,7 +17,6 @@ export const countModeFieldViews = (field: RecordField): RecordFieldView[] => [
   {
     id: COUNT_MODE_WANTED_ID,
     name: COUNT_MODE_WANTED_ID,
-    source: field,
     type: 'number',
     computed: true,
     read: (item, { records }) => Math.max(-normalizeStatusNumber(field.get(records[item.id])), 0),
