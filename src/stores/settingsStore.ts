@@ -44,10 +44,18 @@ type SettingsStore = {
   clearProfileOptions: (profileId: string) => void; // v6
 };
 
+function getBrowserLanguage() {
+  const locale = new Intl.Locale(navigator.language || 'en');
+  if (locale.language === 'zh' && locale.maximize().script === 'Hant') {
+    return 'zh-Hant';
+  }
+  return locale.language;
+}
+
 export const useSettingsStore = create<SettingsStore>()(
   persist(
     set => ({
-      language: navigator.language.split('-')[0] || 'en',
+      language: getBrowserLanguage(),
       disclaimerAccepted: false,
 
       setLanguage: (code: string) => {

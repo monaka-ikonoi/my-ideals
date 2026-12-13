@@ -1,0 +1,321 @@
+{
+  "language": {
+    "name": "繁體中文"
+  },
+  "app": {
+    "name": "My Ideals",
+    "tagline": "生寫真收藏紀錄"
+  },
+  "common": {
+    "loading": "載入中…",
+    "error-title": "發生未預期的錯誤",
+    "try-again": "再試一次",
+    "delete": "刪除",
+    "cancel": "取消",
+    "create": "建立",
+    "menu": "選單",
+    "save": "儲存",
+    "import": "匯入",
+    "overwrite": "覆寫",
+    "create-copy": "建立副本",
+    "template": "範本",
+    "close": "關閉",
+    "download": "下載",
+    "share": "分享",
+    "ok": "確定",
+    "select-all": "全選",
+    "deselect-all": "取消全選",
+    "back": "返回",
+    "next": "下一步",
+    "unknown": "未知"
+  },
+  "profile": {
+    "import": "匯入檔案",
+    "create": "新增檔案",
+    "export": "匯出檔案",
+    "export-all": "匯出所有檔案",
+    "select-placeholder": "選擇檔案",
+    "current": "目前的檔案",
+    "last-modified": "上次修改時間",
+    "list": "所有檔案",
+    "copy-template-link": "複製範本連結",
+    "not-selected": "尚未選擇檔案",
+    "not-selected-hint": "請先建立或匯入檔案，即可開始使用",
+    "rename": "重新命名檔案",
+    "edit-template-url": "編輯範本連結",
+    "save-backup": "儲存備份",
+    "mode": {
+      "label": "模式",
+      "standard": "標準模式",
+      "count": "數量模式",
+      "custom": "自訂模式"
+    },
+    "duplicate": "建立副本",
+    "reorder": "重新排序"
+  },
+  "settings": {
+    "language": "語言",
+    "help": "使用說明",
+    "clear-cache": "清除快取",
+    "storage-usage": "已使用 {{size}} / {{quota}}"
+  },
+  "misc": {
+    "count-mode": {
+      "default-label": "數量",
+      "owned-label": "持有",
+      "wanted-label": "徵求"
+    }
+  },
+  "collection": {
+    "search-placeholder": "搜尋系列…",
+    "no-result": "找不到符合的系列",
+    "hide-completed": "隱藏已集齊的系列",
+    "generate-image": "產生圖片",
+    "filter": {
+      "edit": "篩選",
+      "status": {
+        "all": "全部",
+        "owned": "已持有",
+        "unowned": "未持有",
+        "wanted": "徵求中",
+        "custom": "自訂"
+      }
+    }
+  },
+  "dialog": {
+    "disclaimer": {
+      "title": "重要提醒",
+      "content": {
+        "p1": "所有資料都只會儲存在您使用的瀏覽器中，本應用程式不會將任何資料上傳至伺服器。",
+        "p2": "清除瀏覽器資料、使用無痕模式或更換裝置，都可能導致資料永久遺失。",
+        "p3": "請務必定期使用右上角的「$t(profile.export)」按鈕備份資料。",
+        "p4": "開發者無法協助復原遺失的資料，對於資料遺失所造成的損失亦不負責。"
+      },
+      "checkbox": "我已閱讀並瞭解上述內容",
+      "confirm": "確認"
+    },
+    "profile-create": {
+      "title": "新增檔案",
+      "profile-name": "檔案名稱",
+      "mode-label": "記錄模式",
+      "mode-desc": {
+        "standard": "只記錄是否持有每款生寫真",
+        "count": "記錄每款生寫真的持有張數",
+        "custom": "自行設定每款生寫真要記錄的欄位"
+      },
+      "predefined-selector-placeholder": "或從現有範本中選擇…"
+    },
+    "profile-import": {
+      "title": "匯入檔案",
+      "select-file": "點此選擇檔案",
+      "select-file-hint": "請選擇從本應用程式匯出的 JSON 檔案",
+      "conflict-message": "重複檔案：已選取 {{count}} / {{total}} 個",
+      "existing": "現有檔案",
+      "importing": "要匯入的檔案",
+      "newer": "（較新）",
+      "count-message": "將匯入 {{count}} / {{total}} 個檔案",
+      "bundle-hint": "取消勾選即可略過該檔案"
+    },
+    "profile-delete": {
+      "title": "刪除檔案",
+      "content-confim": "確定要刪除 <strong>{{name}}</strong> 嗎？",
+      "content-warn": "此操作無法復原。"
+    },
+    "profile-rename": {
+      "title": "編輯檔案名稱"
+    },
+    "about": {
+      "title": "關於"
+    },
+    "install-app-ios": {
+      "title": "加入主畫面",
+      "open-in-safari": "在 Safari 中開啟",
+      "copy-url": "複製網址",
+      "step1": "在 Safari 中開啟此網頁。",
+      "step1-hint": "如果無法開啟 Safari，請點一下下方的網址加以複製，再貼到 Safari 中開啟。",
+      "step2": "點一下工具列中的「分享」<share/>。",
+      "step2-hint": "如果沒看到「分享」，請先開啟「更多」<more/>或「頁面選單」<pageMenu/>，再選擇「分享」<share/>。",
+      "step3": "向下捲動分享選單，選擇「加入主畫面」。",
+      "step3-hint": "如果找不到此選項，請點一下列表底部的「編輯動作」將其加入。",
+      "step4": "開啟「以網頁 App 打開」，再點一下「加入」。",
+      "step4-hint": "如果沒有此選項，請直接點一下「加入」。",
+      "data-warning": "請先匯出所有檔案作為備份，再依照下方步驟安裝。安裝後，在 App 中匯入備份，即可繼續使用原有檔案。"
+    },
+    "template-diff": {
+      "title": "範本已更新",
+      "description": "範本 <strong>{{name}}</strong> 已更新至版本 {{revision}}，變更如下：",
+      "items-added": "+ 新增 {{count}} 個項目",
+      "items-removed": "- 移除 {{count}} 個項目",
+      "cleanup-hint": "您要保留還是清除範本中已移除項目的紀錄？",
+      "keep": "保留資料",
+      "cleanup": "清除資料",
+      "confirm": "知道了"
+    },
+    "profile-edit-template-url": {
+      "title": "編輯範本連結",
+      "allow-id-mismatch": "允許使用 ID 不符的範本"
+    },
+    "collection-edit": {
+      "title": "編輯「{{name}}」",
+      "stats": "共 {{owned}} 張"
+    },
+    "profile-mode": {
+      "title": "模式設定",
+      "current-tag": "使用中",
+      "pick-field-label": "要保留的欄位",
+      "discard-fields-warn": "只會保留所選欄位，其他欄位及其紀錄都將永久刪除。此操作無法復原。",
+      "count-to-standard-warn": "持有 2 張以上的款式都將改為 1 張，原本的數量紀錄將會遺失。此操作無法復原。",
+      "split-count": {
+        "label": "將徵求數量移至獨立欄位",
+        "description": "負數代表徵求數量。勾選後，系統會將負數轉為正數，移到另一個欄位。"
+      }
+    },
+    "record-fields": {
+      "title": "記錄欄位",
+      "hint": "可直接編輯的欄位",
+      "inherited-hint": "此欄位會沿用目前模式的紀錄，因此無法刪除。",
+      "type-change-hint": "儲存時會轉換現有紀錄。數量大於 0 的項目會改為已勾選，已勾選的項目則會改為 1。原本的數量若不是 0 或 1，轉換後就無法復原。",
+      "add": "新增欄位",
+      "move-up": "上移",
+      "move-down": "下移",
+      "name-label": "名稱",
+      "id-label": "ID",
+      "type-label": "類型",
+      "type-boolean": "核取方塊",
+      "type-number": "計數器",
+      "default-label": "預設值",
+      "primary-label": "主要",
+      "error-name": "請輸入 1 至 8 個字元",
+      "error-id": "須以英文字母開頭，且只能使用英文字母、數字、- 和 _",
+      "error-id-duplicate": "此 ID 已被使用"
+    },
+    "computed-fields": {
+      "title": "計算欄位",
+      "hint": "根據記錄欄位自動計算的唯讀欄位",
+      "add": "新增計算欄位",
+      "source": "來源欄位",
+      "transform": "計算方式",
+      "keep-all": "扣除所有已集齊的套組",
+      "keep-limit": "最多扣除 X 套",
+      "maximum-comps": "套數上限",
+      "error-source": "請選擇來源欄位"
+    },
+    "collection-filter": {
+      "title": "篩選",
+      "and": "且",
+      "or": "或",
+      "add": "條件",
+      "add-group": "條件群組",
+      "wrap": "建立群組",
+      "max-depth": "條件群組最多可設 4 層",
+      "max-depth-exceeded": "條件群組已超過 4 層，請移除多餘的層級後再套用。",
+      "checked": "已勾選",
+      "unchecked": "未勾選",
+      "empty-preview": "尚未設定篩選條件",
+      "history": "篩選紀錄",
+      "history-empty": "尚無篩選紀錄",
+      "clear": "全部清除",
+      "apply": "套用"
+    },
+    "profile-duplicate": {
+      "title": "建立檔案副本",
+      "name-label": "新檔案名稱",
+      "name-default": "{{name}} 的副本",
+      "switch-after": "建立後切換至副本"
+    },
+    "image-generate": {
+      "step-select": "選擇",
+      "step-customize": "調整",
+      "step-preview": "預覽",
+      "selected-count": "已選取 {{collections}} 個系列，共 {{items}} / {{maxItems}} 個項目",
+      "generating-hint": "正在產生圖片，請稍候…",
+      "generate": "產生圖片",
+      "options": {
+        "badge-label": "徽章",
+        "badge-add": "新增徽章",
+        "badge-field-label": "欄位",
+        "badge-position-label": "位置",
+        "badge-size-label": "大小",
+        "badge-color-label": "顏色",
+        "badge-variant-label": "顯示內容",
+        "badge-icon-label": "圖示",
+        "badge-arrangement-label": "排列方向",
+        "not-dim-untoggled-label": "未持有的項目也以正常亮度顯示",
+        "flatten-collections-label": "不依系列分組",
+        "use-profile-name": "以檔案名稱取代範本名稱作為標題",
+        "position": {
+          "top-left": "左上",
+          "top-middle": "上方中央",
+          "top-right": "右上",
+          "bottom-left": "左下",
+          "bottom-middle": "下方中央",
+          "bottom-right": "右下"
+        },
+        "size": {
+          "small": "小",
+          "medium": "中",
+          "large": "大",
+          "xlarge": "特大"
+        },
+        "variant": {
+          "number": "數字",
+          "text": "文字",
+          "icon": "圖示",
+          "textNumber": "文字 + 數字",
+          "iconNumber": "圖示 + 數字"
+        },
+        "arrangement": {
+          "horizontal": "橫向",
+          "vertical": "縱向"
+        }
+      }
+    }
+  },
+  "input": {
+    "template-url": {
+      "label": "範本連結",
+      "placeholder": "在此貼上範本連結",
+      "paste": "貼上",
+      "invalid-url": "連結格式不正確",
+      "id-mismatch": "範本 ID 不符。應為「{{expected}}」，實際為「{{actual}}」。"
+    }
+  },
+  "stats": {
+    "collected": "已收集 {{item}}/{{totalItem}} 款（{{comp}}/{{totalComp}} 套）",
+    "owned": "持有 {{items}} 張，共 {{comps}} 套",
+    "collections": "{{count}} 個系列",
+    "global": {
+      "view": "目前顯示",
+      "total": "總計"
+    }
+  },
+  "notice": {
+    "in-app-browser-warning": {
+      "title": "不支援 App 內建瀏覽器",
+      "body": "您正在使用 App 內建的瀏覽器，部分功能無法正常運作。",
+      "hint": "請在 App 選單中選擇「在瀏覽器中開啟」，或複製目前的連結，貼到 Safari、Chrome 等瀏覽器中開啟。"
+    },
+    "ios-data-warning": {
+      "body": "受 Apple ITP 限制，如果連續 7 天未造訪本站，儲存的資料可能會自動清除。每次使用後，請按右上角的「$t(profile.export)」按鈕備份資料。",
+      "title": "iOS（iPhone / iPad）及 Safari 使用者須知"
+    },
+    "install-app": {
+      "title": "安裝為 App",
+      "hint": "加入主畫面，即可快速以全螢幕開啟",
+      "button": "安裝"
+    }
+  },
+  "toast": {
+    "error": "錯誤：{{error}}",
+    "app-updated": "已更新至 {{version}}",
+    "profile-deleted": "已刪除檔案「{{name}}」",
+    "template-link-copied": "已複製範本連結",
+    "profile-created": "已建立檔案「{{name}}」",
+    "profile-template url-updated": "已更新範本連結",
+    "profile-imported": "已匯入檔案「{{name}}」",
+    "profiles-imported": "已匯入 {{count}} 個檔案",
+    "profile-duplicated": "已建立檔案副本「{{name}}」",
+    "cache-cleared": "已清除快取",
+    "url-copied": "已複製連結"
+  }
+}

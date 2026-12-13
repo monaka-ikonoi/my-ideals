@@ -3,12 +3,14 @@ import { initReactI18next } from 'react-i18next';
 import en from './locales/en.json';
 import ja from './locales/ja.json';
 import zh from './locales/zh.json';
+import zhHant from './locales/zh-Hant.json';
 import { useSettingsStore } from '@/stores/settingsStore';
 
 const resources = {
   en: { translation: en },
   ja: { translation: ja },
   zh: { translation: zh },
+  'zh-Hant': { translation: zhHant },
 };
 
 i18n
